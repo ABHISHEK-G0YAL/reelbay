@@ -11,20 +11,11 @@ argument-hint: "<book.pdf> [project-dir]"
 
 # 01 · Setup: tools, project, topics
 
-1. **Check the machine.**
-   ```bash
-   reelkit doctor
-   ```
-   Each step needs its own row: topics (pypdf, pypdfium2), narration (mlx-audio on Apple silicon; the Qwen
-   voice and aligner download once from Hugging Face, ~2 GB), shots and master (Node 22+, Chrome or
-   Chromium, `gsap`, `playwright-core`, numpy, Pillow), Manim shots (optional, macOS).
-   Show the user what is missing and the install commands `doctor` prints. **Ask before installing.**
-   - Python: `python3 -m pip install -r <reelbay>/requirements.txt` (+ `requirements-audio.txt`,
-     `requirements-manim.txt`). Prefer a virtual environment, and run every reelbay script with it.
-   - Renderer: `cd <reelbay>/renderer && npm install`, or set `REELBAY_NODE_MODULES` to an existing
-     `node_modules` that has `gsap` (or `hyperframes`) and `playwright-core`.
-   - Chrome elsewhere: `REELBAY_CHROME=/path/to/chrome`.
-   Without the voice stack you can still plan, pick the look and draw shots, but not narrate or assemble.
+1. **Make sure the machine is ready.** If `~/.reelbay/setup.json` is missing, run the `reelbay-setup`
+   skill first (check, reuse or install with yes/no questions, self test). Otherwise a quick
+   `python3 "<reelbay>/scripts/setup.py" check` is enough; offer `reelbay-setup` if a part this book needs
+   is missing. Without the voice part you can still plan, pick the look and draw shots, but not narrate or
+   assemble.
 2. **Create the project** (default `reels-project/`):
    ```bash
    reelkit init <project>

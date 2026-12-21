@@ -1,5 +1,9 @@
 """Auto-tag an explicitly numbered, text-based PDF without AI discovery."""
 
+import sys as _sys, pathlib as _pathlib  # noqa: E401
+_sys.path.insert(0, str(_pathlib.Path(__file__).resolve().parent))
+import _env  # noqa: E402,F401  (restart under the reelbay Python env if one is set up)
+
 import argparse
 from collections import Counter
 from contextlib import closing

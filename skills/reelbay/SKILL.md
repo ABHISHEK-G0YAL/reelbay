@@ -24,6 +24,7 @@ motion, then the edit. Never try to make a finished reel in one pass.
 
 | Step | Skill | Human gate (state.json) | Desk tab |
 |------|-------|-------------------------|----------|
+| 00 | `reelbay-setup` (once per computer) | — | — |
 | 01 | `book-setup` | — | — |
 | 02 | `reel-plan` | `gates.plan` | Plan & scripts |
 | 03 | `reel-look` | `gates.look` | Look |
@@ -37,6 +38,9 @@ Craft skills, read when a step says so: `craft-editorial`, `craft-look-proof`, `
 `style.json` lists which of them apply to the locked look (`craft_skills`).
 
 ## Every time this skill runs
+0. **First run on this computer.** If `~/.reelbay/setup.json` does not exist, set the machine up before anything
+   else: follow the `reelbay-setup` skill (it asks only yes/no questions). If it exists with `"status": "declined"`,
+   carry on, but when a step fails for a missing tool, offer `reelbay-setup` again.
 1. **Find the project**: the folder the user named, otherwise `reels-project/` in the working directory. If it
    has no `state.json`, run step 01.
 2. **Read where it stands**:

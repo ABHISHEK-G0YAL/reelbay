@@ -58,6 +58,14 @@ Try it without installing: `claude --plugin-dir ./reelbay` · `copilot --plugin-
 The `reel-reviewer` agent is for Claude Code (and Antigravity); other agents start a fresh subagent with
 `skills/reelbay/reference/reviewer.md` as its brief.
 
+### First run
+
+The first time you start Claude Code after installing, reelbay asks one question: set this computer up now?
+Say yes and the agent runs `reelbay-setup`: it checks every tool each step needs, offers to reuse environments
+you already have, installs the rest after one yes/no (into `~/.reelbay/`, no sudo), and runs a real self test.
+Other agents do the same the first time you run the `reelbay` skill. Any time later: `/reelbay:reelbay-setup`, or
+`python3 skills/reelbay/scripts/setup.py check`.
+
 ## Toolchain
 
 Step 01 runs `reelkit doctor` and asks before installing anything.

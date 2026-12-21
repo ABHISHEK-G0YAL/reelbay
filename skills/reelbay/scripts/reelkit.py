@@ -21,6 +21,10 @@ animator and editor, and this tool only renders, measures and checks.
 
 from __future__ import annotations
 
+import sys as _sys, pathlib as _pathlib  # noqa: E401
+_sys.path.insert(0, str(_pathlib.Path(__file__).resolve().parent))
+import _env  # noqa: E402,F401  (restart under the reelbay Python env if one is set up)
+
 import argparse
 from fractions import Fraction
 from hashlib import sha256
@@ -97,8 +101,19 @@ def save(path: Path, data) -> None:
 
 
 def node_modules() -> Path:
+    """$REELBAY_NODE_MODULES, then the one setup.py recorded, then ~/.reelbay/renderer, then renderer/ here."""
     configured = os.environ.get("REELBAY_NODE_MODULES")
-    return Path(configured).expanduser().resolve() if configured else RENDERER / "node_modules"
+    if configured:
+        return Path(configured).expanduser().resolve()
+    home = Path(os.environ.get("REELBAY_HOME", Path.home() / ".reelbay")).expanduser()
+    try:
+        recorded = json.loads((home / "config.json").read_text()).get("node_modules")
+    except (OSError, ValueError):
+        recorded = None
+    for candidate in (recorded, home / "renderer" / "node_modules"):
+        if candidate and (Path(candidate) / "playwright-core").is_dir():
+            return Path(candidate)
+    return RENDERER / "node_modules"
 
 
 def gsap_path() -> Path | None:
@@ -163,10 +178,7 @@ def cmd_doctor(_args) -> None:
     reason = manim_ready()
     row(reason is None, "manim + sandbox-exec", reason or "")
     print("\nInstall what is missing (ask the user first):\n"
-          f"  python3 -m pip install -r {PACK / 'requirements.txt'}\n"
-          f"  python3 -m pip install -r {PACK / 'requirements-audio.txt'}   # narration, Apple silicon\n"
-          f"  (cd {RENDERER} && npm install)                                  # gsap + playwright-core\n"
-          "  or point REELBAY_NODE_MODULES at an existing node_modules with both.")
+          f"  python3 {HERE / 'setup.py'} check      # then: setup.py install all-missing (or reuse <existing env>)")
 
 
 # ----------------------------------------------------------------------------- project state
@@ -864,11 +876,48 @@ def cmd_pdftext(args) -> None:
     print(f"{out}: {len(pages)} pages" + (f", {empty} without text (a scan needs OCR first)" if empty else ""))
 
 
+# ----------------------------------------------------------------------------- self test
+def cmd_selftest(_args) -> None:
+    """Render a real still in headless Chrome and a real clip in the Manim sandbox."""
+    from PIL import Image
+    failures = 0
+    with TemporaryDirectory(prefix="reelbay-selftest-") as tmp:
+        shot = ('<!doctype html><style>body{margin:0;background:#191512}</style>'
+                '<main data-composition-id="shot" data-start="0" data-duration="0.1" data-width="720" data-height="1280">'
+                '<svg width="720" height="1280"><circle id="c" cx="360" cy="640" r="120" fill="#F2A18A"/></svg></main>'
+                '<script src="gsap.min.js"></script><script src="reel-motion.js"></script><script>'
+                'const shot=gsap.timeline({paused:true});shot.to("#c",{attr:{r:200},duration:.1},0);'
+                'window.__timelines={shot};</script>')
+        try:
+            png = Path(tmp) / "still.png"
+            render_browser({"index.html": shot}, png, 3, still=2)
+            pixel = Image.open(png).convert("RGB").getpixel((360, 640))
+            print(f"  ok  Chrome/GSAP still rendered ({WIDTH}x{HEIGHT}, centre pixel {pixel})")
+        except SystemExit as error:
+            failures += 1
+            print(f"  --  Chrome/GSAP still failed: {error}")
+        reason = manim_ready()
+        if reason:
+            print(f"  --  Manim skipped: {reason} (optional)")
+        else:
+            try:
+                clip = Path(tmp) / "manim.mp4"
+                render_manim("from manim import Circle, Scene\nclass Shot(Scene):\n    def construct(self):\n"
+                             "        self.add(Circle())\n        self.wait(SHOT_SECONDS)\n", clip, 3)
+                probe_clip(clip, 3)
+                print("  ok  Manim clip rendered inside the macOS sandbox")
+            except SystemExit as error:
+                failures += 1
+                print(f"  --  Manim clip failed: {error}")
+    raise SystemExit(1 if failures else 0)
+
+
 # ----------------------------------------------------------------------------- entry point
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor").set_defaults(run=cmd_doctor)
+    sub.add_parser("selftest").set_defaults(run=cmd_selftest)
     for name, run in (("init", cmd_init), ("status", cmd_status)):
         p = sub.add_parser(name); p.add_argument("project"); p.set_defaults(run=run)
     p = sub.add_parser("approve"); p.add_argument("project"); p.add_argument("gate"); p.set_defaults(run=cmd_approve)

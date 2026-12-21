@@ -1,0 +1,17 @@
+{
+  "description": "First run: until reelbay's machine setup is done or declined, ask the agent to offer it once per session.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/reelbay/scripts/setup.py\" hook",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
