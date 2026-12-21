@@ -21,7 +21,14 @@ def _target() -> str | None:
     return python if Path(python).exists() else None
 
 
-if not os.environ.get("REELBAY_NO_REEXEC") and not os.environ.get("REELBAY_REEXEC"):
+def _run_directly() -> bool:
+    """Only a script started from the command line restarts itself; a program that imports one (the desk
+    server, setup.py) must keep running in its own process."""
+    main = sys.argv[0] if sys.argv else ""
+    return bool(main) and Path(main).resolve().parent == Path(__file__).resolve().parent
+
+
+if _run_directly() and not os.environ.get("REELBAY_NO_REEXEC") and not os.environ.get("REELBAY_REEXEC"):
     target = _target()
     if target and Path(sys.prefix).resolve() != Path(target).parent.parent.resolve():
         os.environ["REELBAY_REEXEC"] = "1"
