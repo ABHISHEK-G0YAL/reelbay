@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">
+  <defs><pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".6" fill="#9EA9A8" opacity=".45"/></pattern></defs>
+  <path fill="#F5F5EF" d="M0 0h360v640H0Z"/>
+  <path fill="url(#dots)" d="M20 148h320v351H20Z"/>
+  <path fill="#D8DCD8" d="M47 430l132-68 133 65-132 80Z" opacity=".66"/>
+  <g stroke="#465161" stroke-width="1.35" stroke-linejoin="round">
+    <path d="M55 403l124-69 126 67-124 71Z" fill="#EDF1ED"/>
+    <path d="M55 403l126 69v14L55 415Z" fill="#C5CFDE"/>
+    <path d="M181 472l124-71v14l-124 71Z" fill="#96B9B0"/>
+    <path d="M113 376l57-32 66 35-58 33Z" fill="#CBDDD4"/>
+    <path d="M113 376l65 36v27l-65-36Z" fill="#96B9B0"/>
+    <path d="M178 412l58-33v27l-58 33Z" fill="#819D9E"/>
+    <path d="M113 290l57-32 66 35-58 33Z" fill="#F0DED1"/>
+    <path d="M113 290l65 36v17l-65-37Z" fill="#D99D85"/>
+    <path d="M178 326l58-33v17l-58 33Z" fill="#C56C4D"/>
+    <path d="M142 259l39-22 36 20-40 23Z" fill="#F5F5EF"/>
+    <path d="M142 259l35 21v9l-35-20Z" fill="#C5CFDE"/>
+    <path d="M177 280l40-23v10l-40 22Z" fill="#96B9B0"/>
+  </g>
+  <path d="M113 307v62m65-25v58m58-92v62m-19-104v15" fill="none" stroke="#87948F" stroke-dasharray="3 5"/>
+  <path d="M84 316l-17-11H28m207 56 24-14h71" fill="none" stroke="#C56C4D"/>
+  <circle cx="84" cy="316" r="3" fill="#C56C4D"/><circle cx="235" cy="361" r="3" fill="#C56C4D"/>
+  <g font-family="sans-serif" fill="#252D39">
+    <text x="25" y="54" fill="#8E5747" font-size="10" letter-spacing="2.3">SYSTEM VIEW / 02</text>
+    <text x="23" y="100" font-size="34" font-weight="750" letter-spacing="-1">Lift the layers.</text>
+    <text x="29" y="294" font-size="10">FILTER</text>
+    <text x="330" y="336" text-anchor="end" font-size="10">BASE CHANNEL</text>
+    <text x="25" y="555" font-size="16" font-weight="700">Same geometry, new view.</text>
+    <text x="25" y="581" font-size="10" fill="#586568" letter-spacing="1.8">EXPLODED / LINEWORK</text>
+  </g>
+</svg>

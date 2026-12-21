@@ -1,0 +1,58 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #ffedd2; font-family: system-ui, sans-serif; }
+  #shot {
+    position: relative; width: 720px; height: 1280px; overflow: hidden;
+    background: linear-gradient(160deg, #242236 4%, #43344d 49%, #282537 91%);
+  }
+  header { position: absolute; inset: 58px 56px auto; }
+  .eyebrow {
+    width: fit-content; padding: 6px 15px; background: #594052; border-left: 4px solid #ffd58a;
+    color: #ffd58a; font-size: 20px; letter-spacing: .14em; font-weight: 800;
+  }
+  h1 { margin: 15px 0 0; font-size: 68px; line-height: 1.01; letter-spacing: -.05em; text-wrap: balance; }
+  #deck { margin: 13px 0 0; font-size: 27px; color: #f3dacd; }
+  #stage { position: absolute; top: 315px; left: 0; width: 720px; height: 690px; }
+  #effect-art { opacity: 0; }
+  .states { position: absolute; inset: 1014px 63px auto; display: grid; justify-items: start; margin: 0; }
+  .states span {
+    grid-area: 1 / 1; padding: 9px 16px; border: 1px solid #b5a0ad;
+    background: #29263a; font-size: 25px; font-weight: 750;
+  }
+  #after-label { opacity: 0; color: #2b2332; background: #ffd58a; border-color: #ffd58a; }
+</style>
+<main id="shot" data-composition-id="shot" data-start="0" data-duration="__SHOT_DURATION__"
+      data-width="720" data-height="1280" data-action-frame="__ACTION_FRAME__">
+  <header>
+    <div class="eyebrow">A CAUSE / A RESULT</div>
+    <h1 id="title">__SHOT_TITLE__</h1>
+    <p id="deck">__SHOT_DECK__</p>
+  </header>
+  <svg id="stage" viewBox="0 0 720 690" xmlns="http://www.w3.org/2000/svg">
+    <g id="setting-art"><!-- __SETTING_ART__ --></g>
+    <g id="effect-art"><!-- __EFFECT_ART__ --></g>
+    <g id="trigger-art"><!-- __TRIGGER_ART__ --></g>
+  </svg>
+  <p class="states"><span id="before-label">__BEFORE_LABEL__</span><span id="after-label">__AFTER_LABEL__</span></p>
+</main>
+<script src="gsap.min.js"></script>
+<script>
+  const composition = document.getElementById('shot');
+  if (['setting-art', 'trigger-art', 'effect-art'].some(id => !document.getElementById(id).children.length) ||
+      ['title', 'deck', 'before-label', 'after-label'].some(id => {
+        const text = document.getElementById(id).textContent.trim();
+        return !text || text.startsWith('__');
+      })) {
+    throw new Error('Fill the Cause and Effect text and original setting, trigger, and response SVG layers.');
+  }
+  const at = Number(composition.dataset.actionFrame) / 30;
+  const shot = gsap.timeline({paused: true})
+    .to('#trigger-art', {x: 66, duration: .28, ease: 'power2.inOut'}, at)
+    .to('#effect-art', {opacity: 1, duration: .39, ease: 'power2.out'}, at + .28)
+    .to('#before-label', {opacity: 0, duration: .16, ease: 'power1.in'}, at + .32)
+    .fromTo('#after-label', {y: 10}, {opacity: 1, y: 0, duration: .23, ease: 'power2.out'}, at + .44)
+    .set({}, {}, Number(composition.dataset.duration));
+  window.__timelines = {shot};
+</script>

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "reelbay",
+  "version": "0.1.0",
+  "description": "Turn a PDF book into narrated vertical explainer reels with your coding agent: topics, scripts, a locked look from 55 styles, Qwen narration with word timing, HyperFrames/GSAP and Manim shots, a master edit and a verified 720x1280 MP4, with a fresh reviewer between steps and three human gates in a local review desk.",
+  "author": {
+    "name": "ABHISHEK-G0YAL",
+    "url": "https://github.com/ABHISHEK-G0YAL"
+  },
+  "homepage": "https://github.com/ABHISHEK-G0YAL/reelbay",
+  "repository": "https://github.com/ABHISHEK-G0YAL/reelbay",
+  "keywords": [
+    "video",
+    "reels",
+    "shorts",
+    "explainer",
+    "pdf",
+    "education",
+    "animation",
+    "hyperframes",
+    "gsap",
+    "manim",
+    "tts",
+    "human-in-the-loop",
+    "skills"
+  ]
+}

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">
+  <defs>
+    <pattern id="wash" width="167" height="67" patternUnits="userSpaceOnUse" patternTransform="rotate(-7)">
+      <path d="M-9 5l49 1 44-3 81 4M0 12l71 1 48-3 46 2M0 20l102-1 67 5M-13 29l68 2 76-5 40 4M0 43l49-2 75 4 43-2M0 54l99-4 69 2M-8 62l56-3 76 1 49 1" stroke="#C1E5CF" stroke-width="2.8" fill="none" opacity=".67"/>
+      <path d="M0 15l61-1 43-3 64 1M-10 37l55-4 76 1 46-1M0 57l123-5 47 3" stroke="#396DB2" stroke-width="2.5" fill="none" opacity=".61"/>
+      <path d="M3 9l42 1 77-4m-13 18 52-2M3 52l103-3 55 4" stroke="#FFF0D0" stroke-width="1" fill="none" opacity=".69"/>
+    </pattern>
+    <pattern id="hatch" width="7" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(22)">
+      <path d="M1 0v8M4 0v8M0 6l7-3" stroke="#253C68" opacity=".72" stroke-width=".65"/>
+    </pattern>
+  </defs>
+  <path fill="#EDE9D4" d="M0 0h360v640H0Z"/>
+  <path fill="#49B4BE" d="M16 130l329-3 1 390-328-3Z"/><path fill="url(#wash)" d="M16 130l329-3 1 390-328-3Z"/>
+  <g fill="#F1EAD1" stroke="#4C6DA9" stroke-width="1.7" stroke-linecap="round">
+    <path d="M16 197q20-17 42-10 19-26 52-10 19 10 13 26-43 25-107 16Z"/>
+    <path d="M248 154q32-23 51 3 22-9 45 11l1 32q-47 7-92-9-18-13-5-37Z"/>
+    <path d="M23 482q36-29 65-3 42-24 72 8 30-7 49 29l-191-2Z"/>
+  </g>
+  <path fill="url(#hatch)" d="M16 204q67 12 108-8-1 17-56 24l-52-1Zm237-16q61 9 91-8v20q-55 12-91-12ZM35 492q28 10 52-1 54 4 72 22l-123 1Z"/>
+  <path fill="#EDE9D4" stroke="#243852" stroke-width="2" d="M177 410l11-161q-24 29-34 90l-12 72Zm16-155l25 148-24 4Z"/>
+  <path fill="url(#hatch)" d="M193 262l25 141-13 2q-8-79-12-143Zm-45 132q22 1 31-23l-2 37-35 3Z"/>
+  <path fill="#DA673D" stroke="#243852" stroke-width="2.6" d="M120 414q51 7 126-6l-24 25-72 7Z"/>
+  <path fill="none" stroke="#243852" stroke-width="1.9" d="M189 406l1-170 24 2-26 15M132 445q22-8 41-4t50-3m-72 15q53-9 104-11m-34 15 55-10"/>
+  <text x="20" y="54" font-family="sans-serif" font-size="9" letter-spacing="3" fill="#4C6DA9">INK &amp; COLOUR / FIELD STUDY</text>
+  <text x="18" y="99" font-family="Georgia,serif" font-size="36" font-style="italic" fill="#243852">Across the wind</text>
+  <path d="M20 554l317-2" stroke="#4C6DA9" opacity=".7"/>
+  <text x="24" y="578" font-family="sans-serif" font-size="11" fill="#243852" letter-spacing="2">PENCIL WASH / DIRECTIONAL MARKS</text>
+</svg>

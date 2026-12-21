@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">
+  <defs>
+    <pattern id="halftone" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".75" fill="#232420" opacity=".6"/></pattern>
+    <pattern id="paper" width="5" height="7" patternUnits="userSpaceOnUse"><path d="M0 2h1m2 2h2" stroke="#b7ae95" opacity=".5"/></pattern>
+  </defs>
+  <path fill="#ebe2c8" d="M0 0h360v640H0z"/>
+  <path fill="url(#paper)" d="M0 0h360v640H0z"/>
+  <path d="M27 37h306m-306 6h306m-306 77h306" stroke="#232420" stroke-width="2"/>
+  <g fill="#232420" font-family="serif">
+    <text x="26" y="102" font-size="54" font-weight="900" letter-spacing="-2">Field Notes</text>
+    <text x="28" y="144" font-size="12" letter-spacing="2">MECHANISM STUDIES</text>
+    <text x="294" y="144" font-size="12">NO. 03</text>
+  </g>
+  <path fill="#b7ae95" d="M28 162h304v265H28z"/>
+  <g transform="rotate(-14 146 277)" stroke="#232420">
+    <path fill="#65675b" stroke-width="4" d="M47 255h161v31H47z"/>
+    <path fill="#c6ae70" stroke-width="3" d="M47 246h32v49H47zM152 245h23v50h-23z"/>
+    <path fill="#65675b" stroke-width="3" d="M205 245l41 5v9h-18v18h18v9l-41 7z"/>
+  </g>
+  <path fill="url(#halftone)" opacity=".5" d="M28 162h304v265H28z"/>
+  <path d="M203 230v-17h19m35 0h17v18m0 22v18h-17m-36 0h-18v-17m66 11l20 34" stroke="#a9302d" stroke-width="3" fill="none"/>
+  <circle cx="267" cy="347" r="51" fill="#ebe2c8" stroke="#a9302d" stroke-width="4"/>
+  <path fill="#65675b" stroke="#232420" stroke-width="3" d="M227 333l41-24 33 12-4 14-15-7-17 21 13 8-8 15-30-13z"/>
+  <path stroke="#a9302d" d="M28 447h305" stroke-width="3"/>
+  <text x="28" y="480" fill="#232420" font-family="serif" font-size="27" font-weight="bold">Look at the notch.</text>
+  <path d="M29 504h131m-131 9h138m-138 9h95m63-18h144m-144 9h144m-144 9h118" stroke="#65675b" stroke-width="2" opacity=".68"/>
+</svg>

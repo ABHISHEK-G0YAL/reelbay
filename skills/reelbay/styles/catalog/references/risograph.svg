@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">
+  <defs>
+    <pattern id="speckle" width="21" height="17" patternUnits="userSpaceOnUse">
+      <path d="M3 4h1v1H3zm9 7h1v1h-1zm5-5h1v1h-1zm3 8h1v1h-1zM4 14h1v1H4Z" fill="#342B44" opacity=".36"/>
+      <path d="M9 2h1v1H9zm6 12h1v1h-1Zm-9-6h1v1H6Z" fill="#F9F0D8" opacity=".69"/>
+    </pattern>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><circle cx="2" cy="2" r="1.14" fill="#315C87"/></pattern>
+    <clipPath id="overlap"><circle cx="145" cy="326" r="103"/></clipPath>
+  </defs>
+  <path fill="#F3E6C7" d="M0 0h360v640H0Z"/>
+  <path fill="url(#speckle)" d="M0 0h360v640H0Z" opacity=".44"/>
+  <path fill="#F2B84A" d="M77 259C149 166 271 209 302 290S269 492 183 487 20 347 77 259Z" opacity=".83"/>
+  <circle cx="145" cy="326" r="103" fill="#315C87"/>
+  <circle cx="212" cy="358" r="105" fill="#D9595E"/>
+  <circle cx="212" cy="358" r="105" fill="#6C4868" clip-path="url(#overlap)"/>
+  <path d="M248 245q74 22 83 105 3 67-58 110l-15-19q54-50 48-107-6-57-61-71Z" fill="url(#dots)" opacity=".69"/>
+  <path fill="url(#speckle)" d="M40 218h287v254H40Z"/>
+  <path fill="none" stroke="#302D45" d="M26 181h308m-308 332h308m-306-9v18m6-10H21m312-8v18m6-10h-13"/>
+  <g font-family="sans-serif" fill="#302D45">
+    <text x="25" y="59" font-size="9" letter-spacing="3.1">TWO INKS / ONE PRINT</text>
+    <text x="23" y="113" font-size="47" font-weight="900" letter-spacing="-3">Where they</text>
+    <text x="22" y="156" font-size="47" font-weight="900" letter-spacing="-3">overlap.</text>
+    <text x="25" y="557" font-size="11" font-weight="700" letter-spacing="2">INK A + INK B</text>
+    <text x="25" y="583" font-family="Georgia,serif" font-size="16">A third colour appears where they meet.</text>
+  </g>
+</svg>

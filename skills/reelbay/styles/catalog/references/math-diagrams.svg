@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">
+  <defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0h24" stroke="#52627D" stroke-width=".75" fill="none" opacity=".55"/></pattern></defs>
+  <path fill="#111827" d="M0 0h360v640H0Z"/>
+  <rect x="22" y="159" width="316" height="328" rx="18" fill="#172136" stroke="#52627D"/>
+  <rect x="35" y="176" width="290" height="293" rx="5" fill="url(#grid)"/>
+  <path d="M48 397h266M89 183v275" fill="none" stroke="#77859D"/>
+  <path d="M114 396h144V288Z" fill="#27324F"/>
+  <path d="M114 396h144" stroke="#63CFE3" stroke-width="4"/>
+  <path d="M258 396V288" stroke="#A99AE2" stroke-width="4"/>
+  <path d="M114 396l144-108" stroke="#F3CC74" stroke-width="4"/>
+  <path d="M244 396v-14h14" fill="none" stroke="#F2F4FF"/>
+  <g fill="#F2F4FF"><circle cx="114" cy="396" r="4"/><circle cx="258" cy="396" r="4"/><circle cx="258" cy="288" r="4"/></g>
+  <g font-family="sans-serif">
+    <text x="24" y="58" font-size="10" fill="#63CFE3" letter-spacing="2.5">SHAPES / 01</text>
+    <text x="22" y="101" font-size="34" fill="#F2F4FF" font-weight="750">One right angle.</text>
+    <text x="23" y="130" font-size="18" fill="#A99AE2">Three linked lengths.</text>
+    <text x="180" y="425" font-size="17" fill="#63CFE3">4</text>
+    <text x="273" y="351" font-size="17" fill="#A99AE2">3</text>
+    <text x="167" y="335" font-size="17" fill="#F3CC74">5</text>
+    <text x="180" y="548" text-anchor="middle" fill="#F2F4FF" font-size="28">
+      <tspan fill="#A99AE2">3²</tspan> + <tspan fill="#63CFE3">4²</tspan> = <tspan fill="#F3CC74">5²</tspan>
+    </text>
+    <text x="180" y="582" text-anchor="middle" fill="#A6B7D0" letter-spacing="1.5" font-size="10">THE RELATIONSHIP HOLDS</text>
+  </g>
+</svg>

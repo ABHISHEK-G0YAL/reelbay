@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reelbay desk</title>
+<style>
+:root { --bg:#15161a; --panel:#1f2026; --line:#30323a; --ink:#ececf1; --dim:#9a9ca8; --accent:#f2a18a; --ok:#7fd1a8; --warn:#f3c969; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+header { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:6px 18px; align-items:center; padding:10px 18px; background:#101115; border-bottom:1px solid var(--line); }
+header > * { white-space:nowrap; }
+header h1 { font-size:15px; margin:0; letter-spacing:.04em; }
+header .tabs button { background:none; border:0; color:var(--dim); font:inherit; padding:6px 10px; border-radius:6px; cursor:pointer; }
+header .tabs button.on { color:var(--ink); background:var(--panel); }
+header .gates { margin-left:auto; color:var(--dim); font-size:12px; }
+.gate { padding:2px 8px; border-radius:10px; border:1px solid var(--line); margin-left:6px; }
+.gate.ok { color:var(--ok); border-color:var(--ok); }
+main { padding:18px; max-width:1240px; margin:0 auto; }
+section { display:none; } section.on { display:block; }
+.hint { color:var(--dim); margin:0 0 14px; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:14px; }
+.card h3 { margin:0 0 4px; font-size:15px; }
+.meta { color:var(--dim); font-size:12px; }
+textarea, input[type=text] { width:100%; background:#14151a; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:8px; font:13px/1.5 ui-monospace, Menlo, monospace; }
+label.small { display:block; color:var(--dim); font-size:12px; margin:10px 0 4px; }
+.row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+button.act { background:var(--accent); color:#1b1210; border:0; border-radius:6px; padding:8px 14px; font-weight:600; cursor:pointer; }
+button.ghost { background:none; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:7px 12px; cursor:pointer; }
+.saved { color:var(--ok); font-size:12px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px; }
+.look { background:var(--panel); border:2px solid var(--line); border-radius:10px; overflow:hidden; cursor:pointer; }
+.look.on { border-color:var(--accent); }
+.look img, .look video { display:block; width:100%; aspect-ratio:9/16; object-fit:cover; background:#000; }
+.look div { padding:6px 8px; font-size:12px; } .look b { display:block; font-size:13px; }
+.filters button { margin-right:6px; }
+.proofs { display:flex; gap:12px; flex-wrap:wrap; } .proofs img { height:360px; border-radius:8px; border:1px solid var(--line); }
+.reel { display:grid; grid-template-columns:340px 1fr; gap:18px; }
+@media (max-width: 760px) { .reel { grid-template-columns:1fr; } .reel video { width:100%; } }
+.reel video { width:340px; max-width:100%; border-radius:10px; background:#000; }
+.reel > * { min-width:0; }
+.comments li { margin:6px 0; } .comments .t { color:var(--accent); cursor:pointer; font-family:ui-monospace, Menlo, monospace; margin-right:6px; }
+.comments button { background:none; border:0; color:var(--dim); cursor:pointer; }
+.empty { color:var(--dim); padding:30px; text-align:center; border:1px dashed var(--line); border-radius:10px; }
+.tag { font-size:11px; padding:1px 6px; border-radius:8px; border:1px solid var(--line); color:var(--dim); margin-left:6px; }
+.tag.ok { color:var(--ok); border-color:var(--ok); } .tag.warn { color:var(--warn); border-color:var(--warn); }
+</style>
+</head>
+<body>
+<header>
+  <h1>reelbay desk · <span id="name"></span></h1>
+  <div class="tabs"><button data-tab="plan">1 · Plan &amp; scripts</button><button data-tab="look">2 · Look</button><button data-tab="reels">3 · Reels</button></div>
+  <div class="gates" id="gates"></div>
+</header>
+<main>
+<section id="plan">
+  <p class="hint">Edit the scripts here. One line is one caption phrase and a possible picture cut. Untick a reel to skip it. Save, then tell the agent in chat; or approve the whole plan.</p>
+  <div id="plan-list"></div>
+  <div class="row"><button class="act" id="plan-save">Save plan</button><button class="ghost" id="plan-approve">Save and approve plan</button><span class="saved" id="plan-saved"></span></div>
+</section>
+<section id="look">
+  <p class="hint">Pick one look for the whole book. The agent then draws a proof still from your own material in that look; it shows up below for your verdict.</p>
+  <div class="row filters" id="filters"></div>
+  <div class="grid" id="looks" style="margin-top:12px"></div>
+  <div class="card" style="margin-top:14px">
+    <h3>Custom look</h3>
+    <label class="small">Written direction (wins over the images when they disagree)</label>
+    <input type="text" id="custom" placeholder="e.g. warm risograph, two inks, big hand-lettered numbers">
+    <div class="row" style="margin-top:10px"><button class="act" id="look-save">Save my pick</button><span class="saved" id="look-saved"></span></div>
+  </div>
+  <div class="card">
+    <h3>Proof stills <span class="meta" id="locked"></span></h3>
+    <div class="proofs" id="proofs"></div>
+    <label class="small">Notes on the proof</label>
+    <textarea id="look-notes" rows="3"></textarea>
+    <div class="row" style="margin-top:10px"><button class="ghost" id="look-notes-save">Save notes</button><button class="act" id="look-approve">Approve this look</button><span class="saved" id="look-saved2"></span></div>
+  </div>
+</section>
+<section id="reels">
+  <p class="hint">Play a reel, pause where something is wrong and press <b>C</b> (or the button) to comment at that time. Then approve it or ask for changes.</p>
+  <div id="reel-list"></div>
+</section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let data, family = "all";
+const flash = (id, text) => { $(id).textContent = text; setTimeout(() => $(id).textContent = "", 2500); };
+const post = (url, body) => fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})}).then(r => r.json());
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+
+document.querySelectorAll("header .tabs button").forEach(b => b.onclick = () => show(b.dataset.tab));
+function show(tab) {
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === tab));
+  document.querySelectorAll("header .tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  location.hash = tab;
+}
+
+async function load() {
+  data = await fetch("/api/project").then(r => r.json());
+  $("#name").textContent = data.name;
+  const g = data.state.gates || {}, reels = data.state.reels || {};
+  const done = Object.values(reels).filter(r => r.approved).length;
+  $("#gates").innerHTML = `<span class="gate ${g.plan ? "ok" : ""}">plan ${g.plan ? "✓" : "open"}</span>` +
+    `<span class="gate ${g.look ? "ok" : ""}">look ${g.look ? "✓" : "open"}</span>` +
+    `<span class="gate ${data.reels.length && done === data.reels.length ? "ok" : ""}">reels ${done}/${data.reels.length}</span>`;
+  renderPlan(); renderLooks(); renderReels();
+}
+
+// ---------------------------------------------------------------- plan
+function renderPlan() {
+  const reels = data.plan.reels || [];
+  if (!reels.length) { $("#plan-list").innerHTML = '<div class="empty">No plan yet. The agent writes plan.json after reading the book.</div>'; return; }
+  $("#plan-list").innerHTML = reels.map((r, i) => {
+    const words = (r.script?.phrases || []).join(" ").split(/\s+/).filter(Boolean).length;
+    return `<div class="card" data-i="${i}">
+      <div class="row"><input type="checkbox" class="inc" ${r.include === false ? "" : "checked"}>
+      <h3>${esc(r.id)} · ${esc(r.title)}</h3>
+      <span class="meta">${esc((r.topic_ids || []).join(", "))} · target ${esc((r.target_seconds || []).join("–"))} s · ${words} words ≈ ${(words / 2.5).toFixed(0)} s</span></div>
+      <p class="meta">${esc(r.objective)}${r.why ? " · " + esc(r.why) : ""}</p>
+      <label class="small">Script (one phrase per line)</label>
+      <textarea class="phrases" rows="${Math.max(4, (r.script?.phrases || []).length + 1)}">${esc((r.script?.phrases || []).join("\n"))}</textarea>
+      <label class="small">Visual beats: hook, change, result</label>
+      <textarea class="visuals" rows="3">${esc((r.visuals || []).join("\n"))}</textarea>
+      <label class="small">Your notes for the agent</label>
+      <textarea class="notes" rows="2">${esc(r.notes || "")}</textarea></div>`;
+  }).join("");
+}
+function collectPlan() {
+  const plan = structuredClone(data.plan);
+  document.querySelectorAll("#plan-list .card").forEach(card => {
+    const r = plan.reels[card.dataset.i];
+    r.include = card.querySelector(".inc").checked;
+    r.script = {...(r.script || {}), phrases: card.querySelector(".phrases").value.split("\n").map(s => s.trim()).filter(Boolean)};
+    r.visuals = card.querySelector(".visuals").value.split("\n").map(s => s.trim()).filter(Boolean);
+    r.notes = card.querySelector(".notes").value.trim();
+  });
+  return plan;
+}
+$("#plan-save").onclick = async () => { await post("/api/plan", collectPlan()); flash("#plan-saved", "Saved plan.json. Tell the agent in chat."); load(); };
+$("#plan-approve").onclick = async () => { await post("/api/plan", collectPlan()); await post("/api/approve/plan"); flash("#plan-saved", "Plan approved."); load(); };
+
+// ---------------------------------------------------------------- look
+function renderLooks() {
+  const fams = ["all", "reels", "vox", "anidoodle", "manim"];
+  $("#filters").innerHTML = fams.map(f => `<button class="ghost ${f === family ? "on" : ""}" data-f="${f}">${f}</button>`).join("");
+  $("#filters").querySelectorAll("button").forEach(b => b.onclick = () => { family = b.dataset.f; renderLooks(); });
+  const chosen = data.choice.id || data.style.id;
+  $("#looks").innerHTML = Object.values(data.looks).filter(l => family === "all" || l.family === family).map(l =>
+    `<div class="look ${l.id === chosen ? "on" : ""}" data-id="${l.id}" title="${esc(l.direction)}">
+      ${l.reference ? `<img loading="lazy" src="${l.reference}" ${l.clip ? `data-clip="${l.clip}"` : ""}>` : ""}
+      <div><b>${esc(l.name)}</b>${esc(l.summary || "")}</div></div>`).join("");
+  $("#looks").querySelectorAll(".look").forEach(card => {
+    card.onclick = () => { data.choice = {id: card.dataset.id}; renderLooks(); };
+    const img = card.querySelector("img[data-clip]");
+    if (img) card.onmouseenter = () => { const v = document.createElement("video"); Object.assign(v, {src: img.dataset.clip, muted: true, loop: true, autoplay: true, playsInline: true}); img.replaceWith(v); };
+  });
+  $("#custom").value = data.choice.custom || "";
+  $("#locked").textContent = data.style.name ? `locked look: ${data.style.name}` : "";
+  $("#proofs").innerHTML = data.proofs.length ? data.proofs.map(p => `<a href="/media/${p}" target="_blank"><img src="/media/${p}?v=${Date.now()}"></a>`).join("")
+    : '<div class="empty" style="width:100%">No proof yet. The agent saves proof stills to look/*.png.</div>';
+  $("#look-notes").value = data.look_feedback.notes || "";
+}
+$("#look-save").onclick = async () => {
+  const custom = $("#custom").value.trim();
+  const choice = custom ? {id: "custom", custom} : data.choice;
+  if (!choice.id) return flash("#look-saved", "Pick a look first.");
+  await post("/api/look", {choice}); flash("#look-saved", "Saved look/choice.json. Tell the agent in chat."); load();
+};
+$("#look-notes-save").onclick = async () => { await post("/api/look", {feedback: {notes: $("#look-notes").value.trim(), at: new Date().toISOString()}}); flash("#look-saved2", "Notes saved."); };
+$("#look-approve").onclick = async () => {
+  await post("/api/look", {feedback: {notes: $("#look-notes").value.trim(), approved: true, at: new Date().toISOString()}});
+  await post("/api/approve/look"); flash("#look-saved2", "Look approved."); load();
+};
+
+// ---------------------------------------------------------------- reels
+function renderReels() {
+  if (!data.reels.length) { $("#reel-list").innerHTML = '<div class="empty">No reels yet.</div>'; return; }
+  $("#reel-list").innerHTML = data.reels.map(r => {
+    const approved = data.state.reels?.[r.id]?.approved;
+    const v = r.verify || {}, notes = r.review_notes?.remaining || [];
+    return `<div class="card" data-id="${r.id}"><h3>${esc(r.id)} · ${esc(r.title)}
+      ${approved ? '<span class="tag ok">approved</span>' : r.final ? '<span class="tag warn">waiting for you</span>' : '<span class="tag">in progress</span>'}</h3>
+      ${r.final ? `<div class="reel">
+        <video controls preload="metadata" src="/media/reels/${r.id}/final.mp4?v=${r.updated}">
+          ${r.captions ? `<track kind="captions" srclang="en" label="Captions" default src="/media/reels/${r.id}/narration/captions.vtt">` : ""}</video>
+        <div>
+          <p class="meta">${v.video_seconds ? `${v.width}×${v.height} · ${v.fps} fps · ${v.video_seconds.toFixed(2)} s · ${v.phrase_cues} caption cues · checked` : "not verified yet"}</p>
+          ${notes.length ? `<p class="meta">Reviewer left open: ${notes.map(esc).join("; ")}</p>` : ""}
+          <div class="row"><button class="ghost add">Comment at current time (C)</button></div>
+          <ul class="comments"></ul>
+          <label class="small">Overall note</label><textarea class="overall" rows="2"></textarea>
+          <div class="row" style="margin-top:10px"><button class="ghost changes">Save: needs changes</button><button class="act ok">Approve reel</button><span class="saved"></span></div>
+        </div></div>` : '<p class="meta">The final MP4 appears here once the agent has assembled and checked it.</p>'}</div>`;
+  }).join("");
+  document.querySelectorAll("#reel-list .card").forEach(card => {
+    const reel = data.reels.find(r => r.id === card.dataset.id);
+    if (!reel.final) return;
+    const video = card.querySelector("video"), list = card.querySelector(".comments");
+    const fb = {comments: [], ...(reel.feedback || {})};
+    card.querySelector(".overall").value = fb.overall || "";
+    const draw = () => { list.innerHTML = fb.comments.map((c, i) => `<li><span class="t" data-t="${c.t}">${fmt(c.t)}</span>${esc(c.text)} <button data-i="${i}">✕</button></li>`).join("");
+      list.querySelectorAll(".t").forEach(t => t.onclick = () => { video.currentTime = +t.dataset.t; });
+      list.querySelectorAll("button").forEach(b => b.onclick = () => { fb.comments.splice(+b.dataset.i, 1); draw(); }); };
+    const add = () => { video.pause(); const text = prompt(`Comment at ${fmt(video.currentTime)}`); if (text) { fb.comments.push({t: +video.currentTime.toFixed(2), frame: Math.round(video.currentTime * 30), text}); fb.comments.sort((a, b) => a.t - b.t); draw(); } };
+    card.querySelector(".add").onclick = add;
+    video.addEventListener("keydown", e => { if (e.key === "c" || e.key === "C") add(); });
+    card.addEventListener("keydown", e => { if ((e.key === "c" || e.key === "C") && e.target.tagName !== "TEXTAREA") add(); });
+    card.tabIndex = -1; draw();
+    const save = async verdict => { fb.overall = card.querySelector(".overall").value.trim(); fb.verdict = verdict; fb.at = new Date().toISOString();
+      await post(`/api/reel/${reel.id}`, fb); if (verdict === "approved") await post(`/api/approve/${encodeURIComponent("reel:" + reel.id)}`);
+      card.querySelector(".saved").textContent = verdict === "approved" ? "Approved." : "Saved. Tell the agent in chat."; setTimeout(load, 900); };
+    card.querySelector(".changes").onclick = () => save("changes");
+    card.querySelector(".ok").onclick = () => save("approved");
+  });
+}
+
+addEventListener("hashchange", () => show((location.hash || "#plan").slice(1)));
+show((location.hash || "#plan").slice(1));
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">
+  <defs>
+    <pattern id="copy" width="9" height="7" patternUnits="userSpaceOnUse"><path d="M1 3h3m3 2h2" stroke="#161716" stroke-width=".8" opacity=".3"/></pattern>
+  </defs>
+  <path fill="#e6e0cf" d="M0 0h360v640H0z"/>
+  <path fill="url(#copy)" d="M0 0h360v567H0z"/>
+  <path fill="#2c2b2a" d="M24 49l303-13-3 15 13 13-9 12 11 17-11 13 13 24L19 150l8-21-9-13 9-27-12-11z"/>
+  <path fill="#f9f4e7" d="M31 65l144-11 6 62-146 13z"/>
+  <path fill="#d0f355" d="M184 62l145-10-9 60-136 7z"/>
+  <g fill="#161716" font-family="sans-serif" font-weight="900" font-size="43">
+    <text x="43" y="112" transform="rotate(-5 43 112)">CUT</text>
+    <text x="197" y="103" transform="rotate(-3 197 103)">LOOP</text>
+  </g>
+  <path fill="#f9f4e7" d="M27 174l294-17 9 23-8 20 12 30-7 32 9 39-12 21 9 30-3 96-20 12-51-7-28 9-31-5-25 13-25-9-42 10-18-8-50 13-6-52 6-37-15-30 6-55-8-45 3-46-9-17 18-21z"/>
+  <path d="M240 247a93 93 0 1 0 23 105" stroke="#161716" stroke-width="25" fill="none"/>
+  <path fill="#161716" d="M193 232l65 15-8-61z"/>
+  <path fill="#d0f355" d="M245 268l49-27-14 40 31-4-60 61 10-36-35 2z"/>
+  <path d="M254 310l38-39m-47 41l37-42" stroke="#161716" stroke-width="2" fill="none"/>
+  <path fill="#161716" d="M39 478l265-12 7 53-270 12z"/>
+  <text x="49" y="509" fill="#f9f4e7" font-family="monospace" font-size="13" font-weight="bold" letter-spacing="1">BREAK THE RETURN PATH</text>
+</svg>

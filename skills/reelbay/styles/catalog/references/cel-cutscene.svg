@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#242236"/>
+      <stop offset=".62" stop-color="#765970"/>
+      <stop offset="1" stop-color="#A46678"/>
+    </linearGradient>
+    <linearGradient id="beam" x2="1" y2=".5">
+      <stop stop-color="#FFD58A"/>
+      <stop offset="1" stop-color="#FFD58A" stop-opacity=".12"/>
+    </linearGradient>
+  </defs>
+  <rect width="360" height="640" fill="#242236"/>
+  <path d="M0 0h360v456H0Z" fill="url(#sky)"/>
+  <path d="M0 269c51-21 75-20 122-4 32 11 75 13 99 5-28 29-102 28-148 20-32-6-52-4-73-1Zm360-76c-27-4-42 12-73 15s-57-4-90 4c26 3 48 18 105 13 28-2 46-13 58-14Z"
+        fill="#A46678" opacity=".44"/>
+  <path d="M0 354c61-8 83-23 125-14 50 10 92 19 131 6l104-39v146H0Z" fill="#647787"/>
+  <path d="M0 369c92 8 166-10 227-5l133-18v109H0Z" fill="#4F657B"/>
+  <path d="m0 438 40-28 37-3 27-39 73-3 35 19 17 42 57 16 31 16 43 2v92H0Z"
+        fill="#3F3F56" stroke="#242236" stroke-width="3" stroke-linejoin="round"/>
+  <path d="m0 473 57-29 46-6 29-36 46-14 40 22 31 28 57 16 54 37v71H0Z" fill="#292638"/>
+  <path d="m0 508 48-21 39 5 32-27 49 15 57-10 49 34 86-12v148H0Z" fill="#1C1B2A"/>
+  <path d="m169 273 191-71v99l-190-8Z" fill="url(#beam)" opacity=".87"/>
+  <path d="m170 284 190-20" stroke="#FFEDD2" stroke-width="1.5" opacity=".4"/>
+  <g stroke="#242236" stroke-width="3.5" stroke-linejoin="round">
+    <path d="m134 300-10 70h58l-9-70Z" fill="#FFEDD2"/>
+    <path d="m155 302 4 67h23l-9-67Z" fill="#A46678" stroke="none"/>
+    <path d="m132 322 44 2 2 14-48-2Z" fill="#A46678" stroke="none"/>
+    <rect x="131" y="271" width="45" height="30" fill="#FFD58A"/>
+    <path d="M151 273v27m-23 2h53l-5 8h-44Z" fill="#647787"/>
+    <path d="m126 272 27-23 27 23Z" fill="#3F3F56"/>
+    <path d="M153 250v-9" fill="none" stroke-linecap="round"/>
+    <path d="M143 369v-15q0-6 6-6t6 6v15Z" fill="#242236"/>
+  </g>
+  <path d="M162 277v15m-4-8h8" stroke="#FFEDD2" stroke-width="2" stroke-linecap="round"/>
+  <path d="m22 397 42-7m204 14 39 10m-39 24 64 12m-308 23 27-11"
+        stroke="#8895A3" stroke-width="2" fill="none" opacity=".59" stroke-linecap="round"/>
+  <g fill="#FFEDD2" font-family="sans-serif">
+    <text x="28" y="61" font-size="12" font-weight="700" letter-spacing="2" fill="#FFD58A">NIGHT SIGNAL</text>
+    <text x="28" y="111" font-size="40" font-weight="800" letter-spacing="-1.5">Light the</text>
+    <text x="28" y="154" font-size="47" font-weight="800" letter-spacing="-1.9">way.</text>
+    <text x="30" y="536" font-size="13" letter-spacing="1.25">KEY POSE: THE BEAM OPENS</text>
+  </g>
+  <path d="M28 34h304m-304 524h304" stroke="#A46678" opacity=".72"/>
+</svg>

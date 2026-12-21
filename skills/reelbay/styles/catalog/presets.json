@@ -1,0 +1,140 @@
+{
+  "storybook-theatre": {
+    "name": "Storybook Theatre",
+    "summary": "Warm illustrated sets, recurring characters, and prop-led reveals.",
+    "colors": {"background": "#48262B", "ink": "#FFF0CB", "primary": "#BF7352", "secondary": "#72918C", "accent": "#F4C46C", "muted": "#725045"},
+    "direction": "Set the tale on warm, flat stage planes with shallow depth and a darker apron. Design a recognizable silhouette or demonstrator and a distinct hand-held or tabletop prop; repeat its contour and colours across cuts. Use side-on blocking, visible anticipation, a readable change at contact, and a short held reaction. Palace-like geometry or garlands are reference examples, not mandatory scenery. Keep captions on the calm lower plane."
+  },
+  "dark-editorial": {
+    "name": "Dark Editorial",
+    "summary": "Charcoal cards, peach emphasis, and crisp typographic hierarchy.",
+    "colors": {"background": "#191512", "ink": "#FFF3E7", "primary": "#8DB8AC", "secondary": "#57453F", "accent": "#F2A18A", "muted": "#352B27"},
+    "direction": "Frame the core concept like a designed explainer: charcoal with warm off-white ink, small letter-spaced eyebrows, one peach focal label, soft-edged evidence panels, and a clear large headline. Use a central demonstration and at most two subordinate callouts in portrait, not a dashboard of tiny boxes. Reveal or connect one evidence row at a spoken cue, then let it hold. Use mono only for meaningful numbers, code, or units."
+  },
+  "cut-paper": {
+    "name": "Cut Paper",
+    "summary": "Stacked paper silhouettes, torn edges, and subtle parallax.",
+    "colors": {"background": "#F3E9D1", "ink": "#282A2A", "primary": "#39786F", "secondary": "#D66B4D", "accent": "#E4AF53", "muted": "#C7C4AF"},
+    "direction": "Build three tactile layers from original broad, slightly irregular silhouettes. Separate planes with short soft shadows, muted paper fibre and occlusion, never a glossy bevel. Animate the intended cutout around its own pivot; reveal depth by lifting a flap or sliding a foreground mask while the subject stays anchored. Use bold simple labels on clean paper. The effect should still read in a still with the texture reduced."
+  },
+  "crosshatch-ink": {
+    "name": "Crosshatch Ink",
+    "summary": "Hand-drawn outlines, directional hatching, and saturated pencil accents.",
+    "colors": {"background": "#EDE9D4", "ink": "#243852", "primary": "#49B4BE", "secondary": "#4C6DA9", "accent": "#DA673D", "muted": "#C1D4CA"},
+    "direction": "Put pressure variation in contours and use directional hatch bundles on forms, not one uniform texture overlay. Keep broad turquoise pencil washes or warm paper as quiet fields, with heavier indigo marks for depth and an orange accent for the action. Pin each hatch texture to its object so it moves with the drawing. Reveal a directional stroke or change an illustrated silhouette at the cue, then hold the evidence crisp. Never let grain touch caption text."
+  },
+  "risograph": {
+    "name": "Risograph Print",
+    "summary": "Two or three ink passes, grain, and expressive overprint.",
+    "colors": {"background": "#F3E6C7", "ink": "#302D45", "primary": "#315C87", "secondary": "#D9595E", "accent": "#F2B84A", "muted": "#DDBA9C"},
+    "direction": "Build the image from two or three flat ink separations on uncoated stock. Use halftone sparingly, and deliberately offset one decorative ink edge by a few pixels. Make overlapping passes read as a darker third region, not a smooth gradient. Reveal plates or stamp a changed state on the spoken beat. Keep essential text and diagram geometry on a single crisp dark plate; never jitter registration between frames."
+  },
+  "sketchbook": {
+    "name": "Sketchbook",
+    "summary": "Pencil contours, ghost guides, and one measured annotation.",
+    "colors": {"background": "#F7F1DE", "ink": "#403C35", "primary": "#657052", "secondary": "#9B7759", "accent": "#AD543C", "muted": "#D8CFB6"},
+    "direction": "Leave generous cream-paper space around one drawn subject. Stage faint construction lines first, then a soft pencil contour with a little tonal shading and one coloured correction or note. Draw the contour or a cause-and-effect arrow along its path; change the object's actual state rather than shaking the paper. Keep prose typeset in large legible characters. Do not add handwritten numbers that imply unsupported measurements."
+  },
+  "math-diagrams": {
+    "name": "Math & Diagrams",
+    "summary": "High-contrast geometry, fixed axes, and visible invariants.",
+    "colors": {"background": "#111827", "ink": "#F2F4FF", "primary": "#63CFE3", "secondary": "#A99AE2", "accent": "#F3CC74", "muted": "#52627D"},
+    "direction": "Lock the frame, scale and faint axes or layout grid before revealing the relationship. Make the same variable or component keep its colour across labels, marks, and transforms. Attach moving markers to their exact geometry. For books without numerical content, diagram the supported sequence or relationships without inventing equations. Use the existing coordinate renderer when accurate plotted motion calls for it, and hold the final relationship with readable labels."
+  },
+  "pixel-rpg": {
+    "name": "Pixel RPG",
+    "summary": "16-bit tile worlds, original sprites, and short state cues.",
+    "colors": {"background": "#171B30", "ink": "#EBE7CD", "primary": "#5B83A8", "secondary": "#746B9E", "accent": "#77E0CD", "muted": "#383D60"},
+    "direction": "Draw original silhouettes in a low-resolution pixel grid, upscale with nearest-neighbour rendering, and keep sprite positions integer-snapped. Build readable silhouettes from a few stepped values, layered tiles, and one luminous objective. Animate sprite poses, a visible tile or state change, and a short cue-timed dialogue panel if it clarifies the action. No fake scores, invented objectives, external game assets, or font effects that harm captions."
+  },
+  "isometric-linework": {
+    "name": "Isometric Linework",
+    "summary": "Fine-line modules, consistent axes, and layered process reveals.",
+    "colors": {"background": "#F5F5EF", "ink": "#252D39", "primary": "#96B9B0", "secondary": "#C5CFDE", "accent": "#C56C4D", "muted": "#D8DCD8"},
+    "direction": "Use a near-white ground with one consistent isometric projection and soft, flat fills. Draw recognizable modules and their top and side faces on the same axes. Lift one part along the vertical axis or send a marker along a true connector to reveal the process. Use short, horizontally readable labels outside the object. Avoid forced 3D perspective, random rotations, and connector routes that invent relationships."
+  },
+  "stick-figure-explainer": {
+    "name": "Stick-Figure Explainer",
+    "summary": "Expressive line figures that reach, react, and pass an idea along.",
+    "colors": {"background": "#F4EDDB", "ink": "#252D2A", "primary": "#57766C", "secondary": "#D7DCD0", "accent": "#B34930", "muted": "#C8BFA9"},
+    "direction": "Block the action as two or three distinct, dark line poses on warm paper. Use one contour weight per figure, readable face direction, a fixed ground line, and one rust accent for the thing that changes. Animate the leading gesture, then the contact, transfer, or reaction at the spoken cue. Pin hands and props at contact and keep planted feet still. Let a reaction travel from figure to figure only if that represents the source relationship. Hold the final pose; use abstract agents or components instead of invented characters when needed."
+  },
+  "archive-collage": {
+    "name": "Archive Collage",
+    "summary": "Layered evidence prints that cut from a complete artifact to a decisive detail.",
+    "colors": {"background": "#203438", "ink": "#F6EBD4", "primary": "#DDC7A0", "secondary": "#4C7376", "accent": "#D9F58F", "muted": "#7B9389"},
+    "direction": "Build a deep green evidence table with a warm paper print, restrained grain and a few thin index marks. Draw an original artifact or diagram the passage supports; do not make up archive records. Establish the whole object first. At the proof cue, draw a corner mark or leader to one real feature, then match-cut or push into a larger crop of that same feature. Keep an identifiable seam, contour or color through the cut; stop the camera as the proof lands. Use parallax only between loose paper layers, and keep the held evidence free of caption overlaps."
+  },
+  "cel-cutscene": {
+    "name": "Cel Cutscene",
+    "summary": "Inked cels, hard shadow shapes, and bold key poses against painted skies.",
+    "colors": {"background": "#242236", "ink": "#FFEDD2", "primary": "#647787", "secondary": "#A46678", "accent": "#FFD58A", "muted": "#3F3F56"},
+    "direction": "Use crisp ink contours, two-tone hard shadows and a warm focal light over layered matte backgrounds. Stage each original subject as a clear silhouette at a distinct depth. Move from a readable anticipation pose to a marked key pose on the cue; briefly hold the drawing while light, air or a foreground layer continues on a smooth timeline. Give objects key poses or states if the passage needs no characters. Cut on the action or its held result, not a gratuitous zoom. No flashing edits, VHS noise over labels, or borrowed character designs."
+  },
+  "vox-american-retro": {
+    "name": "American Retro",
+    "summary": "Pulp-print cutouts, stout slab headlines, and punchy mechanical reveals.",
+    "colors": {"background": "#F3DDAB", "ink": "#252C29", "primary": "#25625B", "secondary": "#E8AE43", "accent": "#B83C35", "muted": "#D6BB83"},
+    "direction": "Make an original mid-century print: a large dark slab headline, cream stock, teal and red cutouts, and halftone only in supporting planes. Place the main object over a strong flat silhouette. Snap one piece into a contact or evidence mark at the cue, then use a close crop on that identical feature. Keep the proof still and the title and captions crisp."
+  },
+  "vox-swiss-modern": {
+    "name": "Swiss Modern",
+    "summary": "Strict white grids, clean typography, and precise one-color motion.",
+    "colors": {"background": "#F8F6F0", "ink": "#171B1C", "primary": "#292C32", "secondary": "#D6D9D5", "accent": "#CE372F", "muted": "#AFB1AD"},
+    "direction": "Set original diagrams on a white modular grid with spare flush-left sans lettering and one red highlight. Align the hero and labels to the same grid in every shot. Translate an evidence mark between logical positions or reveal a red measurement at its cue, using crisp short easing and a static frame for the payoff. Don't move the scale or make red mean two different things."
+  },
+  "vox-punk-zine": {
+    "name": "Punk Zine",
+    "summary": "Torn photocopy layers, hard ink, and one acid-colored intervention.",
+    "colors": {"background": "#E6E0CF", "ink": "#161716", "primary": "#2C2B2A", "secondary": "#F9F4E7", "accent": "#D0F355", "muted": "#969086"},
+    "direction": "Stack rough newsprint tears and coarse black photocopy textures around a legible original subject. Use one acid accent to mark the evidence, uneven headline blocks only at the top, and a quiet area for captions. Pull a strip or slam one sticker through the actual change, with a brief hard-edged settle. Don't warp faces, flash the poster, or jitter the words."
+  },
+  "vox-soviet-constructivist": {
+    "name": "Constructivist Poster",
+    "summary": "Strong red diagonals and condensed type mark the direction of change.",
+    "colors": {"background": "#EBDEBB", "ink": "#231E1A", "primary": "#9D2929", "secondary": "#C7A780", "accent": "#CF4333", "muted": "#996F50"},
+    "direction": "Use a purposeful cream, black and red diagonal composition with condensed type and broad flat-edged photomontage-like shapes drawn in code. Attach the movement to the existing angle: an arrow follows the supported direction, or two state plates meet at a seam. Let solid geometry come to rest for the result. Keep the background and captions horizontal; do not insert political symbols or invented historical evidence."
+  },
+  "vox-wpa-propaganda": {
+    "name": "WPA Screenprint",
+    "summary": "Muted ink planes and broad silhouettes make routes and landscapes readable.",
+    "colors": {"background": "#E5D9B6", "ink": "#213832", "primary": "#487D70", "secondary": "#C68D59", "accent": "#DAAA55", "muted": "#ACAA83"},
+    "direction": "Use a three-ink poster with broad landscape or structure silhouettes, stencil-like sans headings, and sparse soft screenprint grain. Hold the establishing view and peel or shift only the plane that reveals the route or boundary. Keep each contour recognizable when you cut to a detail. Use a steady camera and authoritative visual hierarchy, not slogans or fabricated places."
+  },
+  "vox-70s-groovy": {
+    "name": "1970s Groovy",
+    "summary": "Rust, avocado, and mustard bands with soft, rhythmic print motion.",
+    "colors": {"background": "#F4E1B7", "ink": "#403321", "primary": "#637245", "secondary": "#C16740", "accent": "#E7AE4A", "muted": "#D0AE76"},
+    "direction": "Build an original warm print composition around broad flowing bands and a rounded headline. Use evenly spaced echoes or a soft stagger to reveal a real rhythm, repeated state, or handoff, ending in a clean stop. Keep the causal element independent of the decoration. Curves may bend; reference axes, evidence and type must not."
+  },
+  "vox-chinese-ink": {
+    "name": "Chinese Ink",
+    "summary": "Brush-wash scenes, open paper, and restrained red evidence marks.",
+    "colors": {"background": "#EFEBDA", "ink": "#252E29", "primary": "#586D65", "secondary": "#A4AE98", "accent": "#B43A32", "muted": "#C8C1A5"},
+    "direction": "Use a spacious paper plane with varied ink density, sweeping silhouettes, and one small vermilion index mark. Keep lettering simple and legible; use source-appropriate language, not invented calligraphy. Reveal a source-backed path as a brush stroke or unmask a shallow wash layer. Leave the focal endpoint clear and pause over it before a quiet cut."
+  },
+  "vox-atomic-age": {
+    "name": "Atomic Age",
+    "summary": "Teal-and-orange retro geometry, signal paths, and crisp little bursts.",
+    "colors": {"background": "#F3E2BD", "ink": "#213B40", "primary": "#2A7C78", "secondary": "#EABB6B", "accent": "#BE5135", "muted": "#C5AC77"},
+    "direction": "Use offset mid-century geometry, one dark color for critical lines, and sparse atomic star marks well away from text. Send one marker along the actual source-backed connection, then trigger a visible local response on arrival. Use parallax or a quick slide for the entrance and a static proof. Orbit motifs may frame an object but must not be presented as a false scientific model."
+  },
+  "vox-newsprint-editorial": {
+    "name": "Newsprint Editorial",
+    "summary": "Broadsheet columns, hard headlines, and a marked close-up of the evidence.",
+    "colors": {"background": "#EBE2C8", "ink": "#232420", "primary": "#65675B", "secondary": "#C6AE70", "accent": "#A9302D", "muted": "#B7AE95"},
+    "direction": "Use editorial paper, one bold condensed headline, short rule lines, and an original halftone illustration. Separate the stable type plate from the proof: place a red bracket on the evidence at the cue, then match the bracket or contour in a larger crop. Background columns are texture, not invented quotations or figures. Hold the large detail before the edit moves on."
+  },
+  "vox-gilded-deco": {
+    "name": "Gilded Deco",
+    "summary": "Fine brass geometry, cream paper, and precise, quiet reveals.",
+    "colors": {"background": "#EFE1BF", "ink": "#29221E", "primary": "#755630", "secondary": "#DCC899", "accent": "#A67A40", "muted": "#C7AF7B"},
+    "direction": "Put a centered object or evidence plate under fine gold-toned arches and spaced high-contrast type. Keep symmetry of the surrounding frame; move one cover or a set of hinged panels from its own pivot to reveal the interior. Settle gently on the proof, with enough contrast for labels and no moving foil over captions. Use original ornaments, not luxury logos."
+  },
+  "manim-visual-proof": {
+    "name": "Manim Visual Proof",
+    "summary": "A quiet reference state, one live geometric change, and a held proof.",
+    "colors": {"background": "#13231F", "ink": "#EEF1DE", "primary": "#72D4B0", "secondary": "#809088", "accent": "#F5BE68", "muted": "#587267"},
+    "direction": "Stage an invariant-first proof with a muted initial outline, a mint fixed reference, and one gold moving quantity. Introduce the baseline or constraint before the change. Drive the marker, trace and any label from the same source-backed state. Choose a coordinate trace when it actually explains the passage; use the installed renderer and source-grounded geometry. For nonnumeric content use an invariant reference and a labeled schematic, not invented formulas or measurements. Hold the proof next to its baseline, above captions."
+  }
+}

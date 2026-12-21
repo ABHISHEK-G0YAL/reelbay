@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">
+  <defs>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#252c29" opacity=".28"/></pattern>
+  </defs>
+  <path fill="#f3ddab" d="M0 0h360v640H0z"/>
+  <path fill="url(#dots)" opacity=".55" d="M13 18h334v566H13z"/>
+  <path fill="#f3ddab" d="M26 32H334V171H26Z"/>
+  <path fill="#b83c35" d="M28 34h133v20H28z"/>
+  <g fill="#252c29">
+    <text x="35" y="49" fill="#f3ddab" font-family="sans-serif" font-weight="700" font-size="10" letter-spacing="2">SHOP NOTES</text>
+    <text x="26" y="105" font-family="serif" font-size="61" font-weight="900">The Lever</text>
+    <text x="31" y="135" font-family="sans-serif" font-size="14" font-weight="700">START WITH THE PIVOT</text>
+  </g>
+  <path fill="#e8ae43" d="M36 197l278-13 12 273-288 12z"/>
+  <path fill="#25625b" d="M47 186l263 5-5 253-258-4z"/>
+  <path fill="url(#dots)" d="M47 186l263 5-5 253-258-4z"/>
+  <path fill="#252c29" opacity=".3" d="M78 386l214-4-16 31H65z"/>
+  <path fill="#e8ae43" stroke="#252c29" stroke-width="4" d="M118 385l49-92 59 92z"/>
+  <path fill="#b83c35" stroke="#f3ddab" stroke-width="3" d="M70 323l205-80 17 42-206 79z"/>
+  <circle cx="168" cy="308" r="18" fill="#f3ddab" stroke="#252c29" stroke-width="3"/>
+  <circle cx="168" cy="308" r="5" fill="#252c29"/>
+  <path d="M207 327l39 26h46" stroke="#f3ddab" stroke-width="2" fill="none"/>
+  <text x="249" y="345" fill="#f3ddab" font-family="sans-serif" font-size="12" font-weight="700">PIVOT</text>
+  <path fill="#f3ddab" d="M32 472h296v74H32z"/>
+  <path d="M34 484h291M34 535h291" stroke="#b83c35" stroke-width="2"/>
+  <text x="35" y="515" fill="#252c29" font-family="serif" font-size="18" font-weight="bold">One bar. One point of rotation.</text>
+</svg>

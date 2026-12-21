@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">
+  <defs>
+    <clipPath id="picture"><rect x="23" y="27" width="314" height="524" rx="72"/></clipPath>
+    <pattern id="dots" width="5" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".55" fill="#403321" opacity=".21"/></pattern>
+  </defs>
+  <path fill="#f4e1b7" d="M0 0h360v640H0z"/>
+  <g clip-path="url(#picture)" fill="none" stroke-width="26">
+    <path d="M-31 365C56 364 64 276 138 276s120 104 178 55l66-76" stroke="#637245"/>
+    <path d="M-33 396C56 395 72 308 138 308s121 104 180 53l67-73" stroke="#e7ae4a"/>
+    <path d="M-31 427C56 427 78 342 138 342s123 100 180 49l68-73" stroke="#c16740"/>
+    <path d="M-30 458C56 458 85 376 138 376s122 99 180 47l68-73" stroke="#637245"/>
+  </g>
+  <rect x="23" y="27" width="314" height="524" rx="72" fill="url(#dots)" stroke="#d0ae76" stroke-width="2"/>
+  <g fill="#403321" font-family="serif" font-weight="900">
+    <text x="62" y="122" font-size="58" letter-spacing="-3">Wave</text>
+    <text x="60" y="179" font-size="62" letter-spacing="-3">Return</text>
+  </g>
+  <path d="M124 235v164m147-164v207" stroke="#403321" stroke-width="2" stroke-dasharray="3 7"/>
+  <circle cx="124" cy="278" r="8" fill="#f4e1b7" stroke="#403321" stroke-width="3"/>
+  <circle cx="271" cy="341" r="8" fill="#f4e1b7" stroke="#403321" stroke-width="3"/>
+  <text x="180" y="511" text-anchor="middle" fill="#403321" font-family="sans-serif" font-weight="700" font-size="14" letter-spacing="2">FOLLOW THE REPEAT</text>
+</svg>

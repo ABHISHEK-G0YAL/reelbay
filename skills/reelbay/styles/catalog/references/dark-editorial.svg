@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">
+  <defs>
+    <radialGradient id="glow"><stop stop-color="#45332B"/><stop offset="1" stop-color="#191512"/></radialGradient>
+    <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".65" fill="#8DB8AC" opacity=".32"/></pattern>
+  </defs>
+  <path fill="url(#glow)" d="M0 0h360v640H0Z"/>
+  <path d="M25 51h310m-310 96h310m-310 414h310" fill="none" stroke="#69504A"/>
+  <g font-family="sans-serif" fill="#FFF3E7">
+    <text x="27" y="39" fill="#F2A18A" font-size="9" letter-spacing="2.6">WORKING NOTE / 03</text>
+    <text x="27" y="93" font-size="35" font-weight="800" letter-spacing="-1">The routing</text>
+    <text x="27" y="128" fill="#F2A18A" font-size="35" font-weight="800" letter-spacing="-1">decision.</text>
+    <rect x="26" y="166" width="308" height="223" rx="12" fill="#29211F" stroke="#69504A"/>
+    <rect x="38" y="202" width="284" height="173" rx="6" fill="url(#grid)"/>
+    <circle cx="43" cy="184" r="3" fill="#F2A18A"/><circle cx="53" cy="184" r="3" fill="#CEA077"/><circle cx="63" cy="184" r="3" fill="#8DB8AC"/>
+    <text x="312" y="188" text-anchor="end" font-size="9" fill="#BEA9A1" letter-spacing="1.5">SIGNAL PATH</text>
+    <path d="M93 286h59m54 0h48m-76 25v33h79" fill="none" stroke="#8DB8AC" stroke-width="2"/>
+    <path d="M206 286h48" fill="none" stroke="#F2A18A" stroke-width="3"/>
+    <rect x="52" y="270" width="41" height="31" rx="6" fill="#304B45" stroke="#8DB8AC"/>
+    <circle cx="73" cy="285" r="5" fill="#8DB8AC"/>
+    <path d="M178 259l27 27-27 27-27-27Z" fill="#57453F" stroke="#F2A18A" stroke-width="2"/>
+    <path d="M171 286h14m-7-7v14" stroke="#FFF3E7" stroke-width="2"/>
+    <rect x="255" y="270" width="49" height="31" rx="6" fill="#F2A18A"/>
+    <rect x="255" y="334" width="49" height="20" rx="5" fill="#304B45" stroke="#8DB8AC"/>
+    <text x="280" y="289" text-anchor="middle" font-size="10" font-weight="700" fill="#191512">NEXT</text>
+    <rect x="26" y="405" width="308" height="127" rx="12" fill="#302522" stroke="#69504A"/>
+    <text x="45" y="435" fill="#F2A18A" font-size="9" letter-spacing="2">THE KEY STEP</text>
+    <text x="45" y="465" font-size="22" font-weight="700">Match the rule,</text>
+    <text x="45" y="491" font-size="22" font-weight="700">then pass it along.</text>
+    <text x="26" y="589" font-size="10" fill="#BEA9A1" letter-spacing="2">VISUAL EXPLAINER</text>
+  </g>
+</svg>

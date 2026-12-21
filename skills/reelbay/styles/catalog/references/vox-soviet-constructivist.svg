@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">
+  <defs>
+    <pattern id="ink" width="7" height="9" patternUnits="userSpaceOnUse"><path stroke="#996f50" opacity=".26" d="M1 2h2m2 5h1"/></pattern>
+  </defs>
+  <path fill="#ebdebb" d="M0 0h360v640H0z"/>
+  <path fill="url(#ink)" d="M0 0h360v580H0z"/>
+  <path fill="#9d2929" d="M0 135L359 30v143L0 281z"/>
+  <path fill="#231e1a" d="M0 272l360-109v11L0 283z"/>
+  <g transform="rotate(-16 34 202)" fill="#ebdebb" font-family="sans-serif" font-weight="900">
+    <text x="34" y="167" font-size="18" letter-spacing="3">TRACE THE</text>
+    <text x="29" y="226" font-size="52" letter-spacing="-2">POWER PATH</text>
+  </g>
+  <path d="M32 456l281-158m-248 196l247-139" stroke="#c7a780" stroke-width="9"/>
+  <path fill="#231e1a" d="M41 476l233-128-15-23 62 6-21 59-14-23L54 494z"/>
+  <circle cx="95" cy="451" r="42" fill="#cf4333" stroke="#231e1a" stroke-width="5"/>
+  <circle cx="234" cy="375" r="31" fill="#ebdebb" stroke="#231e1a" stroke-width="5"/>
+  <g stroke="#231e1a" stroke-width="4">
+    <path d="M95 422v58m-28-29h56m111-95v38m-19-19h38"/>
+  </g>
+  <path d="M33 540h293" stroke="#231e1a" stroke-width="2"/>
+  <text x="34" y="526" fill="#231e1a" font-family="sans-serif" font-weight="900" font-size="15" letter-spacing="1">INPUT / TRANSMISSION</text>
+</svg>

@@ -1,0 +1,85 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #f6ebd4; font-family: system-ui, sans-serif; }
+  #shot {
+    position: relative; width: 720px; height: 1280px; overflow: hidden;
+    background: radial-gradient(ellipse at 42% 42%, #344c4c, #203438 70%, #17282b);
+  }
+  #shot::before {
+    position: absolute; inset: 282px 49px 170px; content: "";
+    background-image: linear-gradient(#809e8924 1px, transparent 1px),
+                      linear-gradient(90deg, #809e8924 1px, transparent 1px);
+    background-size: 30px 30px;
+  }
+  header { position: absolute; inset: 58px 56px auto; border-top: 1px solid #7b9389; padding-top: 22px; }
+  .eyebrow, figcaption, .detail-label { font-size: 24px; font-weight: 750; letter-spacing: .13em; }
+  .eyebrow { color: #d9f58f; }
+  h1 { margin: 12px 0 0; font-size: 68px; line-height: 1.02; letter-spacing: -.05em; text-wrap: balance; }
+  #deck { margin: 14px 0 0; font-size: 27px; color: #d5dac9; }
+  #whole {
+    position: absolute; top: 333px; left: 62px; width: 596px; margin: 0; padding: 21px 24px 24px;
+    transform: rotate(-4deg); transform-origin: 50% 20%; color: #203438;
+    background: radial-gradient(#8b715a30 .8px, transparent 1px) #ddc7a0;
+    background-size: 9px 13px; box-shadow: 12px 18px 0 #111e21a6;
+  }
+  figcaption { margin-bottom: 12px; }
+  svg { display: block; width: 100%; background: #f6ebd4; }
+  #wide-view { height: 328px; border: 1px solid #95815e; }
+  #focus { fill: none; stroke: #376867; stroke-width: 4; }
+  #detail {
+    position: absolute; top: 711px; right: 51px; width: 511px; padding: 14px;
+    color: #203438; background: #d9f58f; box-shadow: 12px 16px 0 #101e21b0; opacity: 0;
+  }
+  .detail-label { margin: 5px 8px 11px; }
+  #detail-view { height: 265px; }
+  .rail { position: absolute; bottom: 116px; left: 53px; width: 614px; border-top: 1px solid #7b9389; }
+</style>
+<main id="shot" data-composition-id="shot" data-start="0" data-duration="__SHOT_DURATION__"
+      data-width="720" data-height="1280" data-action-frame="__ACTION_FRAME__">
+  <header>
+    <div class="eyebrow">OBJECT STUDY</div>
+    <h1 id="title">__SHOT_TITLE__</h1>
+    <p id="deck">__SHOT_DECK__</p>
+  </header>
+  <figure id="whole">
+    <figcaption>WHOLE OBJECT</figcaption>
+    <svg id="wide-view" viewBox="0 0 600 360" xmlns="http://www.w3.org/2000/svg">
+      <g id="artifact-art"><!-- __ORIGINAL_ARTWORK__ --></g>
+      <rect id="focus" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" rx="6"/>
+    </svg>
+  </figure>
+  <section id="detail">
+    <div class="detail-label" id="detail-label">__DETAIL_LABEL__</div>
+    <svg id="detail-view" viewBox="__DETAIL_VIEWBOX__" xmlns="http://www.w3.org/2000/svg">
+      <use href="#artifact-art"/>
+    </svg>
+  </section>
+  <div class="rail" aria-hidden="true"></div>
+</main>
+<script src="gsap.min.js"></script>
+<script>
+  const composition = document.getElementById('shot');
+  const crop = document.getElementById('detail-view').viewBox.baseVal;
+  const whole = document.getElementById('wide-view').viewBox.baseVal;
+  if (!document.getElementById('artifact-art').children.length ||
+      ['title', 'deck', 'detail-label'].some(id => {
+        const text = document.getElementById(id).textContent.trim();
+        return !text || text.startsWith('__');
+      }) ||
+      crop.width <= 0 || crop.height <= 0 || crop.x < whole.x || crop.y < whole.y ||
+      crop.x + crop.width > whole.x + whole.width || crop.y + crop.height > whole.y + whole.height ||
+      (crop.width === whole.width && crop.height === whole.height)) {
+    throw new Error('Fill the Archive Collage text, original SVG artwork, and a detail viewBox inside the whole SVG.');
+  }
+  const focus = document.getElementById('focus');
+  for (const key of ['x', 'y', 'width', 'height']) focus.setAttribute(key, crop[key]);
+  const at = Number(composition.dataset.actionFrame) / 30;
+  const shot = gsap.timeline({paused: true})
+    .to(focus, {attr: {'stroke-dashoffset': 0}, duration: .27, ease: 'power1.inOut'}, at)
+    .fromTo('#detail', {y: 28}, {opacity: 1, y: 0, duration: .42, ease: 'power2.out'}, at + .12)
+    .to('#whole', {y: -32, scale: .95, duration: .42, ease: 'power2.out'}, at + .12)
+    .set({}, {}, Number(composition.dataset.duration));
+  window.__timelines = {shot};
+</script>

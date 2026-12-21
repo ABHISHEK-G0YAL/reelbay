@@ -1,0 +1,4 @@
+# Qwen3 voice (VoiceDesign) + Qwen3 forced aligner through MLX: Apple silicon only.
+# Models download once from Hugging Face on first use (pinned revisions in scripts/narrate.py).
+mlx-audio==0.6.10
+huggingface_hub

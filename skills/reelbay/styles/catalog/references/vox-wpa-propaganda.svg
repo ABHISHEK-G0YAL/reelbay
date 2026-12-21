@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">
+  <defs>
+    <clipPath id="window"><rect x="25" y="166" width="310" height="322"/></clipPath>
+    <pattern id="ink" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M1 4h3m3 2h1" stroke="#e5d9b6" opacity=".42"/></pattern>
+  </defs>
+  <path fill="#e5d9b6" d="M0 0h360v640H0z"/>
+  <path fill="#213832" d="M25 35h310v5H25z"/>
+  <g fill="#213832" font-family="sans-serif" font-weight="900">
+    <text x="25" y="70" font-size="14" letter-spacing="4">LAND &amp; WATER</text>
+    <text x="22" y="135" font-size="56" letter-spacing="-1">Waterline</text>
+  </g>
+  <g clip-path="url(#window)">
+    <path fill="#acaa83" d="M25 166h310v322H25z"/>
+    <circle cx="265" cy="218" r="34" fill="#daaa55"/>
+    <path fill="#487d70" d="M25 279l68-76 45 45 44-28 98 68 55-25v225H25z"/>
+    <path fill="#213832" d="M25 301l60 98 74-23 37-41 139-36v189H25z"/>
+    <path fill="#c68d59" d="M25 420l55 5 41-21 36 17 55-21 123 61v27H25z"/>
+    <path fill="#487d70" d="M25 378 Q61 394 77 408 T132 417 Q179 439 163 454 T206 488H121Q90 462 121 446 Q139 430 101 431 Q55 428 25 413z"/>
+    <path d="M43 395q35 13 66 23t38 34l26 29" stroke="#daaa55" stroke-width="3" stroke-dasharray="4 6" fill="none"/>
+    <path fill="url(#ink)" d="M25 166h310v322H25z"/>
+  </g>
+  <path fill="#213832" d="M25 502h310v40H25z"/>
+  <text x="38" y="527" fill="#e5d9b6" font-family="sans-serif" font-weight="700" font-size="13" letter-spacing="2">FOLLOW THE CHANNEL</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">
+  <defs>
+    <pattern id="stars" width="47" height="53" patternUnits="userSpaceOnUse"><circle cx="7" cy="12" r="1" fill="#F4C46C" opacity=".37"/><circle cx="29" cy="36" r=".7" fill="#FFEDA9" opacity=".5"/></pattern>
+    <radialGradient id="lantern"><stop stop-color="#FFEC9B" stop-opacity=".85"/><stop offset="1" stop-color="#F4C46C" stop-opacity="0"/></radialGradient>
+    <linearGradient id="night" x2="0" y2="1"><stop stop-color="#242330"/><stop offset="1" stop-color="#715650"/></linearGradient>
+  </defs>
+  <path fill="#48262B" d="M0 0h360v640H0z"/>
+  <path fill="#322531" d="M0 0h360v491H0z"/>
+  <path fill="url(#night)" d="M43 447V206c0-79 62-126 137-126s137 47 137 126v241Z"/>
+  <path fill="url(#stars)" d="M43 447V206c0-79 62-126 137-126s137 47 137 126v241Z"/>
+  <circle cx="242" cy="162" r="29" fill="#E8B875"/>
+  <path fill="#594855" d="M43 319l50-47 34 20 68-62 68 45 54-21v193H43Z"/>
+  <path fill="#64686A" d="M43 354q35-25 101-26t173-35v154H43Z"/>
+  <path fill="#72918C" d="M43 383q47-40 112-34t162-9v107H43Z"/>
+  <path fill="#BF7352" d="M0 0h42v486H0zm318 0h42v486h-42zM17 204c0-87 70-147 163-147s163 60 163 147h-22c0-75-59-125-141-125S39 129 39 204Z"/>
+  <path fill="none" stroke="#E3A772" d="M30 446V208c0-85 67-140 150-140s150 55 150 140v238M13 0v443m334 0V0"/>
+  <path fill="#7B4140" d="M0 443h360v62H0z"/><path fill="#DF9769" d="M0 443h360v6H0z"/>
+  <ellipse cx="198" cy="453" rx="90" ry="9" fill="#532F36"/>
+  <circle cx="220" cy="367" r="71" fill="url(#lantern)"/>
+  <path fill="#252936" d="M137 408h29l8 40h-13l-6-25-3 25h-15Z"/>
+  <path fill="#527877" d="M136 379l20-13 25 13 3 43q-22 8-53-5Z"/>
+  <path fill="none" stroke="#E3AE78" stroke-width="8" stroke-linecap="round" d="M171 386l21 8 19-16"/>
+  <path fill="#E3AE78" d="M140 336q22-16 34 1l4 14-7 12q-23 13-29-8Z"/>
+  <path fill="#252936" d="M132 351q-5-26 13-31 22-9 37 15l-15 5-8-7-11 20Z"/>
+  <circle cx="169" cy="347" r="2" fill="#252936"/>
+  <path fill="none" stroke="#503539" stroke-width="3" d="M213 368v-4q0-12 8-12t8 12v4"/>
+  <path fill="#503539" d="M209 366h24l-3 25h-18Z"/><path fill="#FFE79B" d="M214 370h14l-2 17h-10Z"/>
+  <path fill="none" stroke="#F4C46C" d="M75 515h210M103 590h154" opacity=".7"/>
+  <text x="180" y="546" text-anchor="middle" fill="#EBAE80" font-size="9" letter-spacing="3" font-family="sans-serif">THE NIGHT CROSSING</text>
+  <text x="180" y="574" text-anchor="middle" fill="#FFF0CB" font-size="23" font-family="Georgia,serif">One light leads the way</text>
+</svg>

@@ -1,0 +1,89 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #252d2a; font-family: system-ui, sans-serif; }
+  #shot {
+    position: relative; width: 720px; height: 1280px; overflow: hidden;
+    background: radial-gradient(#8d765b26 .65px, transparent 1px) #f4eddb;
+    background-size: 8px 11px;
+  }
+  header { position: absolute; inset: 61px 55px auto; }
+  .eyebrow {
+    display: inline-block; padding: 5px 11px 6px; border: 2px solid #252d2a; border-radius: 3px 6px 5px 4px;
+    transform: rotate(-2deg); font-size: 20px; font-weight: 800; letter-spacing: .12em;
+  }
+  h1 { margin: 15px 0 0; font-size: 69px; line-height: .99; letter-spacing: -.06em; text-wrap: balance; }
+  #deck { margin: 16px 0 0; font-size: 27px; color: #435b53; }
+  #route { position: absolute; top: 333px; left: 58px; width: 604px; height: 610px; overflow: visible; }
+  .ghost { fill: none; stroke: #a0937c; stroke-width: 4; stroke-dasharray: 4 11; stroke-linecap: round; }
+  .trace { fill: none; stroke: #b34930; stroke-width: 9; stroke-linecap: round; }
+  .ring { fill: #f9f2df; stroke: #252d2a; stroke-width: 5; }
+  .station text { fill: #252d2a; font-size: 29px; font-weight: 810; letter-spacing: -.02em; }
+  #station-2, #station-3 { opacity: .53; }
+  #result {
+    position: absolute; top: 941px; left: 135px; max-width: 500px; margin: 0;
+    padding: 11px 20px; background: #57766c; color: #fff7e7; font-size: 26px; font-weight: 750;
+    transform: rotate(-2deg); box-shadow: 5px 6px 0 #252d2a; opacity: 0;
+  }
+</style>
+<main id="shot" data-composition-id="shot" data-start="0" data-duration="__SHOT_DURATION__"
+      data-width="720" data-height="1280" data-action-frame="__ACTION_FRAME__">
+  <header>
+    <div class="eyebrow">THREE-STEP TRACE</div>
+    <h1 id="title">__SHOT_TITLE__</h1>
+    <p id="deck">__SHOT_DECK__</p>
+  </header>
+  <svg id="route" viewBox="0 0 604 610" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <path id="connector-a" d="M182 107 C267 111 269 225 404 252"/>
+      <path id="connector-b" d="M465 342 C453 459 304 479 185 481"/>
+    </defs>
+    <use href="#connector-a" class="ghost"/>
+    <use href="#connector-b" class="ghost"/>
+    <use href="#connector-a" id="trace-a" class="trace"/>
+    <use href="#connector-b" id="trace-b" class="trace"/>
+    <g class="station" id="station-1" transform="translate(112 106)">
+      <path class="ring" d="M-70 2Q-72-67 3-68 70-68 70 0 69 70-1 70-68 71-70 2Z"/>
+      <g id="step-1-art"><!-- __STEP_1_ART__ --></g>
+      <text x="88" y="-17" id="step-1-label">__STEP_1_LABEL__</text>
+    </g>
+    <g class="station" id="station-2" transform="translate(475 272)">
+      <path class="ring" d="M-69 1Q-66-69 2-70 68-69 69-2 72 69-1 71-70 66-69 1Z"/>
+      <g id="step-2-art"><!-- __STEP_2_ART__ --></g>
+      <text x="-91" y="12" text-anchor="end" id="step-2-label">__STEP_2_LABEL__</text>
+    </g>
+    <g class="station" id="station-3" transform="translate(113 480)">
+      <path class="ring" d="M-71 2Q-70-68 1-68 72-67 72 1 71 70 0 69-73 70-71 2Z"/>
+      <g id="step-3-art"><!-- __STEP_3_ART__ --></g>
+      <text x="99" y="38" id="step-3-label">__STEP_3_LABEL__</text>
+    </g>
+  </svg>
+  <p id="result">__RESULT__</p>
+</main>
+<script src="gsap.min.js"></script>
+<script>
+  const composition = document.getElementById('shot');
+  if (['step-1-art', 'step-2-art', 'step-3-art'].some(id => !document.getElementById(id).children.length) ||
+      ['title', 'deck', 'step-1-label', 'step-2-label', 'step-3-label', 'result'].some(id => {
+        const text = document.getElementById(id).textContent.trim();
+        return !text || text.startsWith('__');
+      })) {
+    throw new Error('Fill the Process Trace text and all three original step drawings.');
+  }
+  for (const [trace, connector] of [['trace-a', 'connector-a'], ['trace-b', 'connector-b']]) {
+    const length = document.getElementById(connector).getTotalLength() + 1;
+    const line = document.getElementById(trace);
+    line.setAttribute('stroke-dasharray', length);
+    line.setAttribute('stroke-dashoffset', length);
+  }
+  const at = Number(composition.dataset.actionFrame) / 30;
+  const shot = gsap.timeline({paused: true})
+    .to('#trace-a', {attr: {'stroke-dashoffset': 0}, duration: .39, ease: 'sine.inOut'}, at)
+    .to('#station-2', {opacity: 1, duration: .16, ease: 'power1.out'}, at + .35)
+    .to('#trace-b', {attr: {'stroke-dashoffset': 0}, duration: .42, ease: 'sine.inOut'}, at + .51)
+    .to('#station-3', {opacity: 1, duration: .18, ease: 'power1.out'}, at + .88)
+    .fromTo('#result', {y: 18}, {opacity: 1, y: 0, duration: .22, ease: 'power2.out'}, at + .99)
+    .set({}, {}, Number(composition.dataset.duration));
+  window.__timelines = {shot};
+</script>

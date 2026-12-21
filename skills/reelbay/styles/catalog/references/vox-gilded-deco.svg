@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">
+  <path fill="#efe1bf" d="M0 0h360v640H0z"/>
+  <path d="M23 547V159C23 81 92 30 180 30s157 51 157 129v388H23z" fill="none" stroke="#755630" stroke-width="2"/>
+  <path d="M31 540V161C31 86 98 38 180 38s149 48 149 123v379H31z" fill="none" stroke="#a67a40"/>
+  <path d="M40 529V164C40 94 103 47 180 47s140 47 140 117v365H40z" fill="none" stroke="#c7af7b" stroke-width="2"/>
+  <path fill="#29221e" d="M65 495V263c0-59 51-105 115-105s115 46 115 105v232z"/>
+  <path d="M74 485V264c0-54 48-96 106-96s106 42 106 96v221z" fill="none" stroke="#c7af7b"/>
+  <g fill="#29221e" font-family="serif" text-anchor="middle">
+    <text x="180" y="87" font-size="12" letter-spacing="4">THE ORNAMENT LAB</text>
+    <text x="180" y="133" font-size="38" letter-spacing="2">The Lock</text>
+  </g>
+  <path d="M180 199v268m-77-179l154 88m-150-90l148 90m-143 22l140-132" stroke="#c7af7b" opacity=".4"/>
+  <path fill="#dCC899" stroke="#a67a40" stroke-width="3" d="M121 367a59 59 0 0 1 118 0v55H121z"/>
+  <circle cx="180" cy="352" r="41" fill="#a67a40" stroke="#755630" stroke-width="3"/>
+  <circle cx="180" cy="352" r="29" fill="none" stroke="#efe1bf"/>
+  <path fill="#29221e" d="M180 334a11 11 0 0 1 5 21l6 18h-22l6-18a11 11 0 0 1 5-21z"/>
+  <path fill="#755630" stroke="#dCC899" stroke-width="2" d="M173 282L87 251v155l29 18 2-104zM187 282l86-31v155l-29 18-2-104z"/>
+  <text x="180" y="520" text-anchor="middle" fill="#29221e" font-family="serif" font-size="13" letter-spacing="2">OPEN THE COVER</text>
+</svg>

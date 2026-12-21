@@ -1,0 +1,78 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #fff3e7; font-family: system-ui, sans-serif; }
+  #shot {
+    position: relative; width: 720px; height: 1280px; overflow: hidden;
+    background: radial-gradient(ellipse at 82% 12%, #40302a, #191512 58%);
+  }
+  header { position: absolute; inset: 62px 56px auto; }
+  .eyebrow, .badge { font-weight: 800; letter-spacing: .13em; }
+  .eyebrow { border-top: 1px solid #995f52; padding-top: 20px; font-size: 22px; color: #f2a18a; }
+  h1 { margin: 14px 0 0; font-size: 65px; line-height: .99; letter-spacing: -.055em; text-wrap: balance; }
+  #deck { margin: 16px 0 0; font-size: 26px; color: #e0cbbc; }
+  .states { position: absolute; top: 346px; left: 56px; width: 608px; display: grid; gap: 18px; }
+  .state {
+    border: 1px solid #695246; border-radius: 20px; background: #2b2320;
+    padding: 18px 22px 10px; height: 242px;
+  }
+  .state h2 { margin: 0; font-size: 27px; }
+  .badge {
+    display: inline-block; margin-right: 12px; padding: 5px 8px; border-radius: 5px;
+    font-size: 18px; color: #191512; background: #8db8ac; vertical-align: 3px;
+  }
+  #state-b .badge { background: #f2a18a; }
+  .state svg { width: 100%; height: 170px; display: block; margin-top: 9px; }
+  #state-b-label, #result { opacity: 0; }
+  #state-b-art { clip-path: inset(0 100% 0 0); }
+  .guide { fill: none; stroke: #796359; stroke-width: 1; }
+  #result {
+    position: absolute; top: 884px; left: 56px; width: 608px; min-height: 77px;
+    border-left: 5px solid #f2a18a; padding: 14px 22px; background: #352b27;
+    font-size: 26px; font-weight: 700;
+  }
+</style>
+<main id="shot" data-composition-id="shot" data-start="0" data-duration="__SHOT_DURATION__"
+      data-width="720" data-height="1280" data-action-frame="__ACTION_FRAME__">
+  <header>
+    <div class="eyebrow">MATCHED SCALE / TWO STATES</div>
+    <h1 id="title">__SHOT_TITLE__</h1>
+    <p id="deck">__SHOT_DECK__</p>
+  </header>
+  <section class="states">
+    <article class="state">
+      <h2><span class="badge">A</span><span id="state-a-label">__STATE_A_LABEL__</span></h2>
+      <svg viewBox="0 0 540 170" xmlns="http://www.w3.org/2000/svg">
+        <path id="guides" class="guide" d="M24 28v124M106 28v124M188 28v124M270 28v124M352 28v124M434 28v124M516 28v124M24 56h492m-492 42h492m-492 42h492"/>
+        <g id="state-a-art"><!-- __STATE_A_ART__ --></g>
+      </svg>
+    </article>
+    <article class="state" id="state-b">
+      <h2><span class="badge">B</span><span id="state-b-label">__STATE_B_LABEL__</span></h2>
+      <svg viewBox="0 0 540 170" xmlns="http://www.w3.org/2000/svg">
+        <use href="#guides"/>
+        <g id="state-b-art"><!-- __STATE_B_ART__ --></g>
+      </svg>
+    </article>
+  </section>
+  <p id="result">__TAKEAWAY__</p>
+</main>
+<script src="gsap.min.js"></script>
+<script>
+  const composition = document.getElementById('shot');
+  if (['state-a-art', 'state-b-art'].some(id => !document.getElementById(id).children.length) ||
+      ['title', 'deck', 'state-a-label', 'state-b-label', 'result'].some(id => {
+        const text = document.getElementById(id).textContent.trim();
+        return !text || text.startsWith('__');
+      })) {
+    throw new Error('Fill the Matched Comparison text and both original SVG states at the same scale.');
+  }
+  const at = Number(composition.dataset.actionFrame) / 30;
+  const shot = gsap.timeline({paused: true})
+    .to('#state-b-art', {clipPath: 'inset(0 0% 0 0)', duration: .54, ease: 'power1.inOut'}, at)
+    .to('#state-b-label', {opacity: 1, duration: .18, ease: 'power1.out'}, at)
+    .fromTo('#result', {y: 14}, {opacity: 1, y: 0, duration: .23, ease: 'power2.out'}, at + .45)
+    .set({}, {}, Number(composition.dataset.duration));
+  window.__timelines = {shot};
+</script>

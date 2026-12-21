@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">
+  <defs>
+    <pattern id="fibre" width="13" height="11" patternUnits="userSpaceOnUse"><path d="M1 2l3 2m4 6l3-1" stroke="#c8c1a5" stroke-width=".6" opacity=".45"/></pattern>
+  </defs>
+  <path fill="#efebda" d="M0 0h360v640H0z"/>
+  <path fill="url(#fibre)" d="M0 0h360v640H0z"/>
+  <path fill="#a4ae98" opacity=".5" d="M0 328Q68 241 104 217q17-13 32 13l40 56 33-15 33 33 49-41 69 57v74Q174 329 0 396z"/>
+  <path fill="#586d65" opacity=".72" d="M0 429Q32 356 65 344q38-19 64 45l64 16Q70 416 0 481z"/>
+  <path fill="#252e29" opacity=".82" d="M360 358q-44 13-63 56l-31 22-35 4q43 8 68 21l61-13z"/>
+  <path d="M39 512q50-65 116-62 65 2 77-15 18-27-13-39-29-12-20-26 8-12 32-21" fill="none" stroke="#a4ae98" stroke-width="12" opacity=".68" stroke-linecap="round"/>
+  <path d="M42 504q54-58 116-54 66 3 81-18 17-23-18-36" fill="none" stroke="#586d65" stroke-width="2" stroke-linecap="round"/>
+  <path d="M27 482q25-9 47-8m-31 24q21-8 48-7M270 471q29-9 47-8" stroke="#252e29" opacity=".46" stroke-width="2" fill="none"/>
+  <path fill="#b43a32" d="M222 424h18v18h-18z"/>
+  <circle cx="231" cy="433" r="4" stroke="#efebda" fill="none"/>
+  <g fill="#252e29" font-family="serif">
+    <text x="43" y="87" font-size="17">A study in flow</text>
+    <text x="39" y="151" font-size="55">River bend</text>
+    <text x="103" y="523" font-size="15">Where the channels meet</text>
+  </g>
+  <path d="M43 100h54m143 333h55" stroke="#b43a32" fill="none"/>
+</svg>

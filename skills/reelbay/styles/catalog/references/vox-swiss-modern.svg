@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">
+  <path fill="#f8f6f0" d="M0 0h360v640H0z"/>
+  <path d="M30 33v520m75-520v520m75-520v520m75-520v520m75-520v520M30 76h300M30 207h300M30 464h300M30 522h300" stroke="#d6d9d5"/>
+  <path d="M30 33h300M30 76h300" stroke="#171b1c" stroke-width="2"/>
+  <g fill="#171b1c" font-family="sans-serif">
+    <text x="30" y="61" font-size="12" font-weight="bold" letter-spacing="2">REFERENCE SYSTEMS</text>
+    <text x="302" y="61" font-size="12" font-weight="bold">01</text>
+    <text x="28" y="135" font-size="59" font-weight="bold" letter-spacing="-3">Same</text>
+    <text x="28" y="189" font-size="59" font-weight="bold" letter-spacing="-3">scale.</text>
+    <text x="29" y="257" font-size="12" font-weight="bold">A</text>
+    <text x="29" y="354" font-size="12" font-weight="bold">B</text>
+    <text x="31" y="496" font-size="14">Compare from the same zero.</text>
+  </g>
+  <path d="M53 236v191m58-10v10m58-10v10m58-10v10m58-10v10m-232 0h232" stroke="#171b1c" stroke-width="2" fill="none"/>
+  <path d="M54 271h116v30H54z" fill="#292c32"/>
+  <path d="M54 368h174v30H54z" fill="#ce372f"/>
+  <path d="M169 304v112m58-16v16" stroke="#afB1ad" stroke-dasharray="3 4"/>
+  <text x="53" y="447" text-anchor="middle" fill="#171b1c" font-family="sans-serif" font-size="11">0</text>
+  <path fill="#ce372f" d="M298 478h32v32h-32z"/>
+</svg>
