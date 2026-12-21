@@ -64,10 +64,13 @@ Craft skills, read when a step says so: `craft-editorial`, `craft-look-proof`, `
 ## Gates (the user decides; you never approve for them)
 - Open the desk for a gate: start it in the background and open the page for the user.
   ```bash
-  python3 "${CLAUDE_SKILL_DIR}/desk/server.py" <project> --port 4880    # http://127.0.0.1:4880/#plan | #look | #reels
+  python3 "${CLAUDE_SKILL_DIR}/desk/server.py" <project> --port 4880    # http://127.0.0.1:4880/#overview | #plan | #look | #reels
   ```
   The desk only writes files (`plan.json`, `look/choice.json`, `look/feedback.json`,
   `reels/<id>/feedback.json`, `state.json`). It cannot wake you: the user says "done" or "approved" in chat.
+  Its Overview tab is a read-only tracker of the whole run (PDF, chapters, batches, every reel's stages and
+  evidence, recent activity); point the user to it when they ask where things stand. It never starts or stops
+  work: all control stays in chat.
 - Approval in chat counts too: record it with `reelkit approve <project> plan|look|reel:<id>`, and only
   after the user has said so in their own words.
 - A gate is per decision. Approving the plan does not approve the look; approving one reel does not approve

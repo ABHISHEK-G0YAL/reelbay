@@ -33,7 +33,14 @@ without the service, its queues or an OpenAI/Ollama model.
 Run the master skill and it picks the next step from `state.json`: `/reelbay:reelbay` in Claude Code, or ask
 "make reels from book.pdf with reelbay" / "continue my reels".
 
-The review desk (`python3 skills/reelbay/desk/server.py <project>`, http://127.0.0.1:4880) has one tab per
+The review desk (`python3 skills/reelbay/desk/server.py <project>`, http://127.0.0.1:4880) opens on
+**Overview**, a read-only tracker of everything done so far: the book PDF beside its chapter tree, each
+chapter's planning batches (topics, block ranges, pages, working-narration timings), and every reel's nine
+stages (script, review, plan ok, voice, scenes, shots, master, final, approved) with the evidence behind
+them: the script and the reviewer's issues, the narration with captions, each shot's verdicts and stills,
+the verified final video. Click a reel or a page tag to turn the PDF to its pages. An activity feed lists
+the files changed most recently and refreshes every few seconds. Overview starts and stops nothing; you
+steer the work in chat. The other three tabs are one per
 gate: edit script phrases and leave notes; pick a look from the gallery and judge the proof; play a reel
 with captions, press **C** to comment at a moment, approve or ask for changes. It writes files only; tell
 the agent "done" or "approved" in chat.

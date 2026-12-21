@@ -4,10 +4,11 @@
 Usage:  python3 server.py <project-dir> [--port 4880]
 
 Bound to 127.0.0.1. It serves:
-  /                         the desk (Plan, Look and Reels tabs)
+  /                         the desk (Overview, Plan, Look and Reels tabs)
   /media/<path>             files inside the project (HTTP Range, so video seeks)
   /styles/<path>            the bundled look catalog (reference stills and clips)
   GET  /api/project         everything the desk shows, in one JSON
+  GET  /api/overview        read-only progress from the PDF to every reel's stages (the Overview tab)
   POST /api/plan            save plan.json (edited phrases, notes, include/skip)
   POST /api/look            save look/choice.json (the look the user picked) and look/feedback.json
   POST /api/reel/<id>       save reels/<id>/feedback.json (timestamped comments, verdict)
@@ -141,6 +142,129 @@ class Desk(BaseHTTPRequestHandler):
             "looks": looks, "reels": reels,
         }
 
+    def overview(self) -> dict:
+        """Everything done so far, read from the project files. Read-only: it starts, stops and writes nothing."""
+        from plan_rules import chapter_batches
+        root = self.root
+        state = read(root / "state.json", {"gates": {}, "reels": {}})
+        topics = read(root / "book" / "topics.json", {})
+        review = read(root / "review-script.json", {})
+        plans = {}
+        for path in sorted((root / "plans").glob("*.json")):
+            plans[path.stem] = read(path, {}).get("reels", [])
+        current = read(root / "plan.json", {})
+        if current.get("chapter"):
+            plans[current["chapter"]] = current.get("reels", [])
+        chapters = []
+        for chapter in topics.get("chapters", []):
+            cid = chapter.get("id")
+            info = state.get("chapters", {}).get(cid, {})
+            words = sum(len(s["text"].split()) for node in [chapter, *chapter.get("children", [])]
+                        for s in node.get("source", []))
+            entry = {"id": cid, "number": chapter.get("number"), "title": chapter.get("title"),
+                     "page_index": chapter.get("page_index"), "words": words, "current": cid == state.get("chapter"),
+                     "started_at": info.get("started_at"), "batches": [], "reels": []}
+            if cid in plans or info:
+                for number, batch in enumerate(chapter_batches(chapter), 1):
+                    folder = root / "chapters" / cid / f"batch-{number}"
+                    estimates = read(folder / "estimates.json", {})
+                    entry["batches"].append({
+                        "number": number, "laid_out": number <= info.get("planned_batches", 0),
+                        "topics": [{"id": t["id"], "title": t["title"], "blocks": [t["blocks"][0]["id"], t["blocks"][-1]["id"]],
+                                    "pages": [t["blocks"][0]["page_index"], t["blocks"][-1]["page_index"]],
+                                    "words": sum(len(b["text"].split()) for b in t["blocks"]),
+                                    "seconds": estimates.get(t["id"])} for t in batch],
+                        "working": (folder / "working.json").exists(), "layout": read(folder / "layout.json", {}),
+                    })
+            for reel in plans.get(cid, []):
+                entry["reels"].append(self.reel_stages(reel, state, review))
+            chapters.append(entry)
+        style = read(root / "style.json", {})
+        return {
+            "name": root.name, "book": topics.get("title", ""), "method": topics.get("method", ""),
+            "pdf": "book/original.pdf" if (root / "book" / "original.pdf").exists() else None,
+            "gates": state.get("gates", {}), "chapter": state.get("chapter"), "chapters": chapters,
+            "look": {"name": style.get("name"), "locked": bool(state.get("gates", {}).get("look")),
+                     "choice": read(root / "look" / "choice.json", {}),
+                     "proofs": sorted(str(p.relative_to(root)) for p in (root / "look").glob("*.png"))},
+            "activity": self.activity(), "events": self.events(),
+        }
+
+    def reel_stages(self, reel: dict, state: dict, review: dict) -> dict:
+        root, rid = self.root, reel["id"]
+        folder = root / "reels" / rid
+        phrases = reel.get("script", {}).get("phrases", [])
+        words = sum(len(p.split()) for p in phrases)
+        verdict = review.get("reels", {}).get(rid)
+        alignment = read(folder / "narration" / "alignment.json", {})
+        scene_plan = read(folder / "scene-plan.json", {})
+        scenes = []
+        for scene in sorted(folder.glob("scene-*/"), key=lambda p: int(p.name.split("-")[1]) if p.name.split("-")[1].isdigit() else 0):
+            rv = read(scene / "review.json", {})
+            stills = sorted(str(p.relative_to(root)) for p in (scene / "stills").glob("*.png"))
+            scenes.append({"name": scene.name, "timing": (scene / "timing.json").exists(),
+                           "still": rv.get("still", {}).get("verdict"), "motion": rv.get("motion", {}).get("verdict"),
+                           "verdict": rv.get("verdict"), "preview": (scene / "preview.mp4").exists(),
+                           "stills": stills[-3:], "sheets": sorted(str(p.relative_to(root)) for p in (scene / "sheets").glob("*.png"))[:4]})
+        final = folder / "final.mp4"
+        verify = read(folder / "verify.json", {})
+        approved = bool(state.get("reels", {}).get(rid, {}).get("approved"))
+        shots_passed = sum(1 for s in scenes if s["verdict"] == "pass")
+        stages = [
+            ("script", "done" if phrases else "todo", f"{len(phrases)} phrases, {words} words ≈ {words * 0.4:.0f}s" if phrases else ""),
+            ("review", ("done" if verdict.get("verdict") == "pass" else "notes") if verdict else "todo",
+             (verdict or {}).get("verdict", "")),
+            ("plan ok", "done" if (folder / "script.json").exists() else "todo", ""),
+            ("voice", "done" if alignment else "todo",
+             f"{alignment['duration_seconds']:.1f}s, {len(alignment.get('phrases', []))} cues"
+             if isinstance(alignment.get("duration_seconds"), (int, float)) else ""),
+            ("scenes", "done" if scene_plan else "todo", f"{len(scene_plan.get('scenes', []))} scenes" if scene_plan else ""),
+            ("shots", "done" if scenes and shots_passed == len(scenes) else "partial" if scenes else "todo",
+             f"{shots_passed}/{len(scenes)} passed" if scenes else ""),
+            ("master", "done" if (folder / "master" / "preview.mp4").exists() else "todo", ""),
+            ("final", "done" if final.exists() and verify else "partial" if final.exists() else "todo",
+             "verified" if verify else ""),
+            ("approved", "done" if approved else "todo", ""),
+        ]
+        media = lambda p: str(p.relative_to(root)) if p.exists() else None
+        return {"id": rid, "title": reel.get("title"), "batch": reel.get("batch"), "objective": reel.get("objective"),
+                "why": reel.get("why"), "kind": "merge" if reel.get("merge") else "split" if reel.get("split") else "keep",
+                "target": reel.get("target_seconds"), "include": reel.get("include", True), "notes": reel.get("notes", ""),
+                "blocks": [reel["source"][0].get("block_id"), reel["source"][-1].get("block_id")] if reel.get("source") else None,
+                "pages": [reel["source"][0]["page_index"], reel["source"][-1]["page_index"]] if reel.get("source") else None,
+                "phrases": phrases, "visuals": reel.get("visuals", []), "review": verdict,
+                "review_round": review.get("round") if verdict else None,
+                "stages": [{"name": n, "status": s, "detail": d} for n, s, d in stages],
+                "narration": media(folder / "narration" / "narration.wav"),
+                "captions": media(folder / "narration" / "captions.vtt"), "scenes": scenes,
+                "final": media(final), "verify": verify, "approved": approved,
+                "updated": final.stat().st_mtime if final.exists() else None}
+
+    def activity(self, limit: int = 40) -> list[dict]:
+        """The most recently changed project files: what the agent has been doing, newest first."""
+        files = []
+        for path in self.root.rglob("*"):
+            if path.is_file() and not path.name.startswith(".") and "node_modules" not in path.parts:
+                try:
+                    files.append((path.stat().st_mtime, path))
+                except OSError:
+                    pass
+        files.sort(reverse=True)
+        return [{"t": t, "path": str(p.relative_to(self.root))} for t, p in files[:limit]]
+
+    def events(self, limit: int = 40) -> list[dict]:
+        try:
+            lines = (self.root / "events.log").read_text(encoding="utf-8").splitlines()[-limit:]
+        except OSError:
+            return []
+        out = []
+        for line in reversed(lines):
+            try:
+                out.append(json.loads(line))
+            except json.JSONDecodeError:
+                pass
+        return out
+
     def approve(self, gate: str) -> dict:
         path = self.root / "state.json"
         state = read(path, {"gates": {"plan": False, "look": False}, "reels": {}, "approved_at": {}})
@@ -173,6 +297,8 @@ class Desk(BaseHTTPRequestHandler):
             return self.send_file(safe_join(STYLES, path[8:]))
         if path == "/api/project":
             return self.send_json(self.project())
+        if path == "/api/overview":
+            return self.send_json(self.overview())
         self.send_error(404)
 
     def do_POST(self):
