@@ -22,8 +22,8 @@ without the service, its queues or an OpenAI/Ollama model.
 
 | Step | Skill | What happens | Who decides |
 |---|---|---|---|
-| 01 | `book-setup` | Checks the toolchain, creates the project, reads the PDF into a topic tree with passages (`pdf_topics.py`) | — |
-| 02 | `reel-plan` | One chapter at a time: splits the chapter into 25–80 s reels, writes grounded scripts (phrases = captions = cut points) with hook/change/result beats; reviewer checks them against the book | **You**, in the desk's Plan tab |
+| 01 | `book-setup` | Checks the toolchain, creates the project, reads the PDF's chapter tree bookmarks-first (`book_tree.py`, as document-reels) | — |
+| 02 | `reel-plan` | The document-reels planner, one chapter and one batch at a time: times a working narration per topic, keeps, merges or splits topics into 25–80 s reels by block range, writes grounded scripts (phrases = captions = cut points) with hook/change/result beats; reviewer checks them against the book | **You**, in the desk's Plan tab |
 | 03 | `reel-look` | You pick 1 of 55 looks (or Custom); the agent draws a proof still of your book's first hook beside the reference; reviewer checks it | **You**, in the Look tab |
 | 04 | `reel-voice` | One Qwen3 take, whole-take tempo, forced alignment of every phrase and word | — |
 | 05 | `reel-scenes` | Shots on measured cues, a beat every 1.5–3 s on the words that name it; `reelkit timing` enforces it | — |

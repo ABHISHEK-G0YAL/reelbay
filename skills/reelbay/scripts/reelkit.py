@@ -9,6 +9,9 @@ animator and editor, and this tool only renders, measures and checks.
   status <project>                    gates, reels and what each reel has so far
   approve <project> <gate>            record a human approval: plan | look | reel:<id>
   chapter <project> [<id>|next]       list chapters and progress, or start the next one (one chapter at a time)
+  batch <project> [<n>]               the current chapter's planning batches; write batch n's numbered blocks
+  layout <project> <n>                time the working narrations; check layout.json; put batch n's reels in plan.json
+  scriptcheck <project>               check every drafted script in plan.json (phrases, length, no page talk)
   styles [--json]                     list the 55 looks (+ Custom)
   look <project> <id> | --custom TEXT [--ref IMG]...   lock the book look in style.json
   pdftext <book.pdf> <out.json>       page text, when pdf_topics.py finds no headings
@@ -255,8 +258,124 @@ def chapter_reels(project: Path, chapter_id: str) -> list[str]:
 
 
 def chapter_done(project: Path, state: dict, chapter_id: str) -> bool:
+    """Every planning batch was laid out, and every reel made from the chapter is approved."""
+    info = state.get("chapters", {}).get(chapter_id, {})
+    if info.get("batches") is None or info.get("planned_batches", 0) < info["batches"]:
+        return False
     reels = chapter_reels(project, chapter_id)
     return bool(reels) and all(state["reels"].get(r, {}).get("approved") for r in reels)
+
+
+def current_chapter(project: Path, state: dict) -> dict:
+    current = state.get("chapter")
+    if not current:
+        raise Fail("no current chapter: run `reelkit chapter <project> <id>` first")
+    return next(c for c in chapters(project) if c["id"] == current)
+
+
+def batch_dir(project: Path, chapter_id: str, number: int) -> Path:
+    return Path(project) / "chapters" / chapter_id / f"batch-{number}"
+
+
+def cmd_batch(args) -> None:
+    from plan_rules import chapter_batches
+    project = Path(args.project)
+    state = read_state(project)
+    chapter = current_chapter(project, state)
+    batches = chapter_batches(chapter)
+    info = state.setdefault("chapters", {}).setdefault(chapter["id"], {})
+    info["batches"] = len(batches)
+    save(state_path(project), state)
+    number = args.n or min(info.get("planned_batches", 0) + 1, len(batches))
+    if not 1 <= number <= len(batches):
+        raise Fail(f"{chapter['id']} has {len(batches)} batches")
+    folder = batch_dir(project, chapter["id"], number)
+    folder.mkdir(parents=True, exist_ok=True)
+    save(folder / "source.json", {"chapter": chapter["id"], "batch": number, "topics": batches[number - 1]})
+    print(f"{chapter['id']} {chapter['title']}: {len(batches)} planning batches, "
+          f"{info.get('planned_batches', 0)} laid out")
+    for index, batch in enumerate(batches, 1):
+        mark = "<- this one" if index == number else ""
+        print(f"  batch {index}: " + ", ".join(
+            f"{t['id']} blocks {t['blocks'][0]['id']}-{t['blocks'][-1]['id']} "
+            f"p.{t['blocks'][0]['page_index'] + 1}-{t['blocks'][-1]['page_index'] + 1} "
+            f"({sum(len(b['text'].split()) for b in t['blocks'])} words)" for t in batch) + f" {mark}")
+    print(f"\nwrote {folder / 'source.json'}; next: write working.json there, then `reelkit layout`")
+
+
+def slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:40].strip("-") or "reel"
+
+
+def cmd_layout(args) -> None:
+    from plan_rules import (EFFECTIVE_WPM, MERGE_BELOW_SECONDS, max_episodes, resolve_layout, spoken_seconds)
+    project = Path(args.project)
+    state = read_state(project)
+    chapter = current_chapter(project, state)
+    folder = batch_dir(project, chapter["id"], args.n)
+    batch = load(folder / "source.json")["topics"]
+    working = load(folder / "working.json") if (folder / "working.json").exists() else None
+    if working is None:
+        raise Fail(f"write {folder / 'working.json'} first: {{\"<topic id>\": \"working narration\", ...}}")
+    estimates = {t["id"]: round(spoken_seconds(working.get(t["id"], "")), 1) for t in batch}
+    print(f"working narrations at {EFFECTIVE_WPM} wpm:")
+    for t in batch:
+        print(f"  {t['id']:<9} {estimates[t['id']]:>6.1f}s  max_episodes {max_episodes(estimates[t['id']])}"
+              f"{'  can_merge_forward' if estimates[t['id']] < MERGE_BELOW_SECONDS else ''}   {t['title']}")
+    if any(not working.get(t["id"], "").strip() for t in batch):
+        raise Fail("every topic needs a working narration")
+    layout = load(folder / "layout.json") if (folder / "layout.json").exists() else None
+    if layout is None:
+        print(f"\nnext: write {folder / 'layout.json'} ({{\"reels\": [{{title, objective, rationale, block_ids}}]}})")
+        return
+    try:
+        reels = resolve_layout(layout["reels"], batch, estimates)
+    except (ValueError, KeyError, TypeError) as error:
+        raise Fail(f"layout rejected: {error}")
+    plan = load(project / "plan.json", {"book": load(project / "book" / "topics.json", {}).get("title", ""),
+                                        "chapter": chapter["id"], "reels": []})
+    if plan.get("chapter") != chapter["id"]:
+        raise Fail(f"plan.json belongs to {plan.get('chapter')}; start this chapter with `reelkit chapter`")
+    kept = [r for r in plan["reels"] if r.get("batch") != args.n]
+    first = 1 + sum(1 for r in kept if r.get("batch", 0) < args.n)
+    new = []
+    for offset, reel in enumerate(reels):
+        new.append({"id": f"{chapter['id']}-{first + offset:02d}-{slug(reel['title'])}", "chapter": chapter["id"],
+                    "batch": args.n, "title": reel["title"], "topic_ids": reel["topic_ids"],
+                    "objective": reel["objective"], "why": reel["rationale"],
+                    "merge": reel["merge"], "split": reel["split"], "target_seconds": reel["target_seconds"],
+                    "source": [{"topic_id": b["topic_id"], "block_id": b["block_id"], "page_index": b["page_index"],
+                                "text": b["text"]} for b in reel["source"]],
+                    "script": {"phrases": []}, "visuals": [], "include": True, "notes": ""})
+    plan["reels"] = sorted(kept + new, key=lambda r: (r.get("batch", 0), r["id"]))
+    save(project / "plan.json", plan)
+    save(folder / "estimates.json", estimates)
+    info = state.setdefault("chapters", {}).setdefault(chapter["id"], {})
+    info["planned_batches"] = max(info.get("planned_batches", 0), args.n)
+    state["gates"]["plan"] = False
+    save(state_path(project), state)
+    print(f"\nbatch {args.n}: {len(new)} reels in plan.json")
+    for reel in new:
+        kind = "merge" if reel["merge"] else "split" if reel["split"] else "keep"
+        blocks = [b["block_id"] for b in reel["source"]]
+        print(f"  {reel['id']:<44} {kind:<5} blocks {blocks[0]}-{blocks[-1]}  target {reel['target_seconds']}s")
+
+
+def cmd_scriptcheck(args) -> None:
+    from plan_rules import check_script
+    project = Path(args.project)
+    state = read_state(project)
+    plan = load(project / "plan.json")
+    bad = 0
+    for reel in plan["reels"]:
+        if state["reels"].get(reel["id"], {}).get("approved") or (project / "reels" / reel["id"]).exists():
+            continue
+        result = check_script(reel.get("script", {}).get("phrases", []), reel.get("visuals", []),
+                              reel["target_seconds"])
+        bad += bool(result["problems"])
+        print(f"  {'--' if result['problems'] else 'ok'}  {reel['id']:<44} {result['words']} words "
+              f"{result['seconds']}s / {reel['target_seconds']}s" + "".join(f"\n        {p}" for p in result["problems"]))
+    raise SystemExit(1 if bad else 0)
 
 
 def cmd_chapter(args) -> None:
@@ -984,6 +1103,10 @@ def main() -> None:
     for name, run in (("init", cmd_init), ("status", cmd_status)):
         p = sub.add_parser(name); p.add_argument("project"); p.set_defaults(run=run)
     p = sub.add_parser("approve"); p.add_argument("project"); p.add_argument("gate"); p.set_defaults(run=cmd_approve)
+    p = sub.add_parser("batch"); p.add_argument("project"); p.add_argument("n", nargs="?", type=int)
+    p.set_defaults(run=cmd_batch)
+    p = sub.add_parser("layout"); p.add_argument("project"); p.add_argument("n", type=int); p.set_defaults(run=cmd_layout)
+    p = sub.add_parser("scriptcheck"); p.add_argument("project"); p.set_defaults(run=cmd_scriptcheck)
     p = sub.add_parser("chapter"); p.add_argument("project"); p.add_argument("id", nargs="?")
     p.add_argument("--force", action="store_true"); p.set_defaults(run=cmd_chapter)
     p = sub.add_parser("styles"); p.add_argument("--json", action="store_true"); p.set_defaults(run=cmd_styles)

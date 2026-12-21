@@ -32,34 +32,48 @@
     feedback.json          GATE 3: the user's timestamped comments and verdict
 ```
 
-## plan.json
+## chapters/<chapter>/batch-<n>/ (planning one batch, as document-reels does)
+```
+source.json      reelkit batch: {"chapter", "batch", "topics": [{"id": "topic-1", "title", "blocks": [{"id", "page_index", "text"}]}]}
+working.json     you: {"topic-1": "unrestricted working narration", …}   (the timing evidence)
+layout.json      you: {"reels": [{"title", "objective", "rationale", "block_ids": [1, 2, …]}]}
+estimates.json   reelkit layout: seconds per topic at 150 wpm
+```
+Blocks are numbered from 1 inside each batch. Topics hold at most 24 blocks / 12,000 characters; a batch at
+most 4 topics / 40,000 characters / 100 blocks (`scripts/plan_rules.py`).
+
+## plan.json (written by `reelkit layout`, scripts filled in by you)
 ```json
 {
   "book": "Title of the book",
   "chapter": "ch01",
   "reels": [
     {
-      "id": "ch01-1-diffusion",
+      "id": "ch01-01-the-perfectly-normal-dursleys",
       "chapter": "ch01",
-      "title": "Why a drop of dye spreads",
-      "topic_ids": ["topic_1_1"],
+      "batch": 1,
+      "title": "The Perfectly Normal Dursleys",
+      "topic_ids": ["topic-1"],
       "objective": "What the viewer learns, or the story beat.",
-      "why": "Why these topics make one reel (merge/split decision).",
-      "target_seconds": [25, 40],
-      "source": [{"topic_id": "topic_1_1", "page_index": 0, "text": "…the passage…"}],
+      "why": "The layout rationale (keep, merge or split decision).",
+      "merge": false, "split": true,
+      "target_seconds": [25, 80],
+      "source": [{"topic_id": "topic-1", "block_id": 1, "page_index": 1, "text": "…the block…"}],
       "script": {"phrases": ["One phrase per caption, 6–10 words.", "…"]},
       "visuals": ["Hook: …", "Change: …", "Result: …"],
       "include": true,
-      "notes": "the user's notes from the desk"
+      "notes": "the user's notes from the desk, or review notes left after round 2"
     }
   ]
 }
 ```
-`id` is the folder name under `reels/` (letters, digits, `-`, `_`). `target_seconds` stays inside 1–120.
-`script.phrases`: 1–32 phrases, each ≤165 characters. After gate 1, copy each included reel to
-`reels/<id>/script.json` unchanged. `plan.json` holds the current chapter only; `reelkit chapter` moves a
-finished chapter's plan to `plans/<chapter id>.json`. `state.json` keeps `chapter` (the current one) and
-`chapters.<id>.started_at`; a chapter is finished when every reel whose script has that `chapter` is approved.
+`id` is the folder name under `reels/`. `target_seconds` comes from the layout check: 25–80 for a split part,
+0.8–1.2 × the topic's working-narration estimate for a kept topic. `script.phrases`: 1–30 phrases, each ≤165
+characters, inside the target at 150 wpm (`reelkit scriptcheck`). After a batch's gate, copy its included
+reels to `reels/<id>/script.json` unchanged. `plan.json` holds the current chapter (all its batches so far);
+`reelkit chapter` moves a finished chapter's plan to `plans/<chapter id>.json`. `state.json` keeps `chapter`
+and `chapters.<id>` = `{started_at, batches, planned_batches}`; a chapter is finished when every batch is laid
+out and every reel is approved.
 
 ## style.json (written by `reelkit look`)
 `{id, name, summary, family: reels|vox|manim|anidoodle|custom, colors?, direction, references: [png…],

@@ -51,8 +51,10 @@ Craft skills, read when a step says so: `craft-editorial`, `craft-look-proof`, `
    ```
 3. **Pick the step**: the first open gate decides. Plan before look; look before any voice. **Work chapter by
    chapter** (the book's top-level chapters, never topics or subtopics): `reelkit chapter <project>` shows the
-   current one. Start with chapter 1 after a yes/no; plan, voice, animate and approve only that chapter's
-   reels, one reel at a time; when all are approved, ask yes/no before starting the next chapter. The look
+   current one. Start with chapter 1 after a yes/no. Inside a chapter, plan one **planning batch** at a time
+   exactly as document-reels does (`reel-plan`: working narration → timed layout → scripts; the reel count
+   comes from the rules, not from you); voice, animate and approve its reels one at a time, then plan the next
+   batch. When every batch is planned and every reel approved, ask yes/no before starting the next chapter. The look
    gate is passed once, for the whole book. A reel's narration may run while you animate the next reel.
 4. **Feedback first**: if `status` lists waiting feedback (`look/feedback.json`, `reels/<id>/feedback.json`
    with verdict `changes`), act on it before starting anything new.

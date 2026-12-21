@@ -20,17 +20,22 @@ argument-hint: "<book.pdf> [project-dir]"
    ```bash
    reelkit init <project>
    ```
-3. **Read the book's structure.**
+3. **Read the book's structure**, the way document-reels does (structure headings, then bookmarks, then the
+   printed contents, then numbered headings, then heading sizes):
    ```bash
-   python3 "<reelbay>/scripts/pdf_topics.py" <book.pdf> <project>/book
+   python3 "<reelbay>/scripts/book_tree.py" read <book.pdf> <project>/book
    ```
-   This keeps `original.pdf`, writes `topics.json` (chapters → topics → passages with page numbers) and
-   `interactive.pdf` (each heading links to its topic). The output folder must not exist yet.
-   If it reports *no bookmarks or numbered headings*, run
-   `reelkit pdftext <book.pdf> <project>/book-pages.json` and build the topic list yourself from headings you
-   can see in the text (write it to `<project>/book/topics.json` in the same shape: chapters with
-   `id`, `number`, `title`, `page_index`, `source: [{page_index, text}]`, `children`). A scan
-   with no text needs OCR first: tell the user.
+   It keeps `original.pdf` and writes `tree.json` and `topics.json` (chapters with page anchors and their
+   source passages), then lists the outline. The output folder must not exist yet. Entries marked
+   `may_discard` are front matter or bookmarks with no body text (a cover, a contents or copyright entry, a
+   bookmark that is only the book's title). As the service's outline review does, discard only obvious
+   non-study entries among those, keep real chapters, prefaces with content and anything ambiguous:
+   ```bash
+   python3 "<reelbay>/scripts/book_tree.py" drop <project>/book <n> [<n>…]
+   ```
+   If no headings are found at all, run `reelkit pdftext <book.pdf> <project>/book-pages.json` and build
+   `topics.json` yourself from headings you can see in the text (chapters with `id`, `number`, `title`,
+   `page_index`, `source: [{page_index, text}]`, `children`). A scan with no text needs OCR first: tell the user.
 4. **Show the chapters and start with chapter 1.** reelbay always works **chapter by chapter**: the
    unit is the book's top-level chapter, never a topic or subtopic (those are only source text inside the
    chapter). Show the chapter list (number, title, first page, rough word count) in a short table. Do not ask

@@ -10,6 +10,10 @@
 | `reelkit pdftext <book.pdf> <project>/book-pages.json` | Plain page text when the PDF has no structure. Scans need OCR first. |
 | `reelkit status <project>` / `reelkit approve <project> <gate>` | Where things stand; record a user approval. |
 | `reelkit chapter <project> [<id>\|next] [--force]` | List chapters and progress; start the next chapter (refuses while the current one has unapproved reels). |
+| `reelkit batch <project> [<n>]` | The current chapter's planning batches (document-reels grouping); writes batch n's numbered blocks. |
+| `reelkit layout <project> <n>` | Times the working narrations, checks `layout.json` with the service's merge/split rules, sets each reel's target and adds the batch's reels to `plan.json`. |
+| `reelkit scriptcheck <project>` | The service's draft checks on every unapproved script (≤30 phrases, ≤165 characters, length in target, no page talk). |
+| `book_tree.py read <pdf> <book-dir>` / `drop <book-dir> <n>…` | The chapter tree, bookmarks first, as document-reels reads it; drop front matter marked `may_discard`. |
 | `reelkit styles [--json]` / `reelkit look <project> <id>` (or `--custom TEXT --ref IMG`) | The 55 looks; lock one in `style.json`. |
 | `python3 <reelbay>/scripts/narrate.py reels/<id>/script.json reels/<id>/narration [--tempo 1.0–1.4]` | One continuous British English Qwen3 take, whole-take tempo (default 1.2×), Qwen3 forced alignment → `narration.wav`, `captions.vtt`, `alignment.json` with phrase and word timings. Output folder must be new. Apple silicon. |
 | `reelkit timing reels/<id>` | Checks `scene-plan.json` against the measured narration; writes `scene-N/timing.json`. |
