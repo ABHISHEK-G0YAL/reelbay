@@ -16,7 +16,9 @@ check. Work one decision at a time, at the cheapest layer first: words on the pa
 motion, then the edit. Never try to make a finished reel in one pass.
 
 ```
-01 setup ─► 02 plan + scripts ─► 03 look ─► 04 voice ─► 05 scenes ─► 06 shots ─► 07 assemble
+01 setup ─► 02 plan + scripts ─► 03 look ─► 04 voice ─► 05 scenes ─► 06 shots ─► 07 assemble ─┐
+             ▲  (one chapter)     (once)                                                        │
+             └──────────── next chapter, after a yes, once every reel of this one is approved ◄─┘
              GATE 1: user          GATE 2: user                     (fresh reviewer    GATE 3: user,
              approves plan         approves look                     per still and     once per reel
              and scripts           + proof still                     per motion)
@@ -47,9 +49,11 @@ Craft skills, read when a step says so: `craft-editorial`, `craft-look-proof`, `
    ```bash
    reelkit status <project>; tail -n 5 <project>/events.log 2>/dev/null
    ```
-3. **Pick the step**: the first open gate decides. Plan before look; look before any voice. After the look
-   gate, reels move independently: take each approved reel through 04 → 07. Run reels one at a time unless the
-   user asks for more at once; a reel's narration may run while you animate another.
+3. **Pick the step**: the first open gate decides. Plan before look; look before any voice. **Work chapter by
+   chapter** (the book's top-level chapters, never topics or subtopics): `reelkit chapter <project>` shows the
+   current one. Start with chapter 1 after a yes/no; plan, voice, animate and approve only that chapter's
+   reels, one reel at a time; when all are approved, ask yes/no before starting the next chapter. The look
+   gate is passed once, for the whole book. A reel's narration may run while you animate the next reel.
 4. **Feedback first**: if `status` lists waiting feedback (`look/feedback.json`, `reels/<id>/feedback.json`
    with verdict `changes`), act on it before starting anything new.
 5. **Run the step's skill**, then stop at its gate and say exactly what the user should look at and how to

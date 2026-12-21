@@ -9,6 +9,7 @@
 | `python3 <reelbay>/scripts/pdf_topics.py <book.pdf> <project>/book` | Topic tree with passages (`topics.json`), `original.pdf`, `interactive.pdf` (links per topic). Needs bookmarks or numbered headings. |
 | `reelkit pdftext <book.pdf> <project>/book-pages.json` | Plain page text when the PDF has no structure. Scans need OCR first. |
 | `reelkit status <project>` / `reelkit approve <project> <gate>` | Where things stand; record a user approval. |
+| `reelkit chapter <project> [<id>\|next] [--force]` | List chapters and progress; start the next chapter (refuses while the current one has unapproved reels). |
 | `reelkit styles [--json]` / `reelkit look <project> <id>` (or `--custom TEXT --ref IMG`) | The 55 looks; lock one in `style.json`. |
 | `python3 <reelbay>/scripts/narrate.py reels/<id>/script.json reels/<id>/narration [--tempo 1.0–1.4]` | One continuous British English Qwen3 take, whole-take tempo (default 1.2×), Qwen3 forced alignment → `narration.wav`, `captions.vtt`, `alignment.json` with phrase and word timings. Output folder must be new. Apple silicon. |
 | `reelkit timing reels/<id>` | Checks `scene-plan.json` against the measured narration; writes `scene-N/timing.json`. |

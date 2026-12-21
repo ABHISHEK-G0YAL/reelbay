@@ -8,6 +8,7 @@ animator and editor, and this tool only renders, measures and checks.
   init <project>                      create the project folders and state.json
   status <project>                    gates, reels and what each reel has so far
   approve <project> <gate>            record a human approval: plan | look | reel:<id>
+  chapter <project> [<id>|next]       list chapters and progress, or start the next one (one chapter at a time)
   styles [--json]                     list the 55 looks (+ Custom)
   look <project> <id> | --custom TEXT [--ref IMG]...   lock the book look in style.json
   pdftext <book.pdf> <out.json>       page text, when pdf_topics.py finds no headings
@@ -213,6 +214,14 @@ def cmd_status(args) -> None:
     style = load(project / "style.json", {})
     print(f"project {project.resolve()}")
     print(f"  book       {'topics.json' if (project / 'book' / 'topics.json').exists() else '-'}")
+    book = chapters(project)
+    if book:
+        current = state.get("chapter")
+        title = next((c["title"] for c in book if c["id"] == current), "-")
+        done = sum(chapter_done(project, state, c["id"]) for c in book)
+        print(f"  chapter    {current or '-'} {title}   ({done} of {len(book)} chapters finished)")
+        if current and chapter_done(project, state, current):
+            print(f"  chapter {current} is finished: ask the user (yes/no) whether to start the next chapter")
     print(f"  plan       {len(plan.get('reels', []))} reels   gate: {'APPROVED' if state['gates'].get('plan') else 'open'}")
     print(f"  look       {style.get('name', '-')}   gate: {'APPROVED' if state['gates'].get('look') else 'open'}")
     for reel in reel_dirs(project):
@@ -233,6 +242,60 @@ def cmd_status(args) -> None:
     for reel in reel_dirs(project):
         if (reel / "feedback.json").exists() and not state["reels"].get(reel.name, {}).get("approved"):
             print(f"  reel feedback waiting: {reel / 'feedback.json'}")
+
+
+def chapters(project: Path) -> list[dict]:
+    """Top-level entries of book/topics.json: reelbay works through the book one chapter at a time."""
+    return load(Path(project) / "book" / "topics.json", {}).get("chapters", [])
+
+
+def chapter_reels(project: Path, chapter_id: str) -> list[str]:
+    return [reel.name for reel in reel_dirs(project)
+            if load(reel / "script.json", {}).get("chapter") == chapter_id]
+
+
+def chapter_done(project: Path, state: dict, chapter_id: str) -> bool:
+    reels = chapter_reels(project, chapter_id)
+    return bool(reels) and all(state["reels"].get(r, {}).get("approved") for r in reels)
+
+
+def cmd_chapter(args) -> None:
+    project = Path(args.project)
+    state = read_state(project)
+    book = chapters(project)
+    if not book:
+        raise Fail("no book/topics.json chapters yet: run book setup first")
+    ids = [c["id"] for c in book]
+    current = state.get("chapter")
+    if not args.id:
+        for c in book:
+            mark = ("done" if chapter_done(project, state, c["id"]) else
+                    "current" if c["id"] == current else "")
+            print(f"  {c['id']:<8} {c.get('number', ''):>3}. {c['title']:<52} {mark}")
+        nxt = next((i for i in ids if not chapter_done(project, state, i)), None)
+        print(f"\ncurrent: {current or '-'}   next to make: {nxt or 'none, the book is finished'}")
+        return
+    target = args.id
+    if target == "next":
+        target = next((i for i in ids if not chapter_done(project, state, i)), None)
+        if not target:
+            raise Fail("every chapter is finished")
+    if target not in ids:
+        raise Fail(f"unknown chapter {target!r}: one of {', '.join(ids)}")
+    if current and current != target and not chapter_done(project, state, current) and not args.force:
+        raise Fail(f"chapter {current} is not finished (every reel approved); use --force to switch anyway")
+    if current and current != target and (project / "plan.json").exists():
+        archive = project / "plans" / f"{current}.json"
+        archive.parent.mkdir(exist_ok=True)
+        (project / "plan.json").replace(archive)
+        print(f"archived the {current} plan to {archive}")
+    if current != target:
+        state["gates"]["plan"] = False  # gate 1 reopens for every chapter; the look stays locked
+    state["chapter"] = target
+    state.setdefault("chapters", {}).setdefault(target, {})["started_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    save(state_path(project), state)
+    title = next(c["title"] for c in book if c["id"] == target)
+    print(f"current chapter: {target} {title}; next: plan and script it (reel-plan)")
 
 
 def cmd_approve(args) -> None:
@@ -921,6 +984,8 @@ def main() -> None:
     for name, run in (("init", cmd_init), ("status", cmd_status)):
         p = sub.add_parser(name); p.add_argument("project"); p.set_defaults(run=run)
     p = sub.add_parser("approve"); p.add_argument("project"); p.add_argument("gate"); p.set_defaults(run=cmd_approve)
+    p = sub.add_parser("chapter"); p.add_argument("project"); p.add_argument("id", nargs="?")
+    p.add_argument("--force", action="store_true"); p.set_defaults(run=cmd_chapter)
     p = sub.add_parser("styles"); p.add_argument("--json", action="store_true"); p.set_defaults(run=cmd_styles)
     p = sub.add_parser("look"); p.add_argument("project"); p.add_argument("id", nargs="?")
     p.add_argument("--custom"); p.add_argument("--ref", action="append", default=[]); p.set_defaults(run=cmd_look)

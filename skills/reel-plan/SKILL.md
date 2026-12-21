@@ -1,6 +1,6 @@
 ---
 name: reel-plan
-description: Step 02 of reelbay and human gate 1. Groups the chosen topics into reels of 25–80 seconds, writes a source-grounded narration script for each (phrases that double as captions and cut points, plus hook/change/result visual beats), has a fresh reviewer check them against the book, then opens the desk so the user edits and approves the plan and scripts. Use after setup, or when the user changes topics or scripts.
+description: Step 02 of reelbay and human gate 1, once per chapter. Turns the current chapter (never the whole book) into reels of 25–80 seconds, writes a source-grounded narration script for each (phrases that double as captions and cut points, plus hook/change/result visual beats), has a fresh reviewer check them against the book, then opens the desk so the user edits and approves the plan and scripts. Use after setup, or when the user changes topics or scripts.
 argument-hint: "[project-dir]"
 ---
 
@@ -13,12 +13,19 @@ argument-hint: "[project-dir]"
 
 Everything downstream is timed to these words, so they get the user's approval before any voice or art.
 
-## 1. Estimate each topic
-For every selected topic, read all its passages in `book/topics.json`. Silently draft one working voiceover
+**One chapter at a time.** Plan only the current chapter (`state.json` → `chapter`; set it with
+`reelkit chapter <project> <id>`). Its sections and subsections are source text, not separate choices: cover
+the chapter in source order. The next chapter is planned only after every reel of this one is approved.
+
+## 1. Estimate the chapter
+Read every passage of the current chapter (and its sections, if it has any) in `book/topics.json`. Silently draft one working voiceover
 with no length limit: every distinct idea once, conditions and exceptions kept, filler and repetition gone;
 for a story, every consequential event in order. Estimate its length at **150 words per minute**.
 
-## 2. Group topics into reels
+## 2. Divide the chapter into reels
+- A chapter becomes one reel if its essentials fit in 80 s, otherwise a few reels (usually 2–4), each
+  25–80 s and each ending on a payoff or a natural hand-off. Name reel ids after the chapter:
+  `<chapter id>-<n>-<slug>`, e.g. `ch01-1-the-dursleys`, and give every reel `"chapter": "<chapter id>"`.
 - Teach a whole topic or subtopic in one reel by default, **25–80 s**. Cover the essential ideas or story
   beats, not every detail. Never stretch a thin idea with filler.
 - Respect the author's topic boundaries. A short topic (under ~25 s) may merge with the **next** selected
@@ -51,8 +58,8 @@ Write original, plain, spoken English for a short video (the voice is a British 
   footage, talking heads or PDF pages.
 Read `craft-editorial` once before writing visuals.
 
-Write `<project>/plan.json` (format: `<reelbay>/reference/formats.md`), including each reel's `source`
-passages.
+Write `<project>/plan.json` (format: `<reelbay>/reference/formats.md`) for this chapter only, with
+`"chapter": "<chapter id>"` at the top and on every reel, including each reel's `source` passages.
 
 ## 4. Fresh review of the scripts
 Ask the reviewer (`reel-reviewer` in Claude Code; elsewhere a fresh subagent briefed with
@@ -61,8 +68,8 @@ if any reel was `fix`, run round 2. Issues left after round 2 go into that reel'
 
 ## 5. Gate 1: the user approves
 Start the desk (`python3 <reelbay>/desk/server.py <project>`, in the background) and open
-`http://127.0.0.1:4880/#plan` for the user. Summarise in chat: number of reels, each title, target length,
-topics covered, and anything the reviewer left open. The user can edit phrases, untick reels, leave notes,
+`http://127.0.0.1:4880/#plan` for the user. Summarise in chat: the chapter, number of reels, each title, target length,
+what part of the chapter each covers, and anything the reviewer left open. The user can edit phrases, untick reels, leave notes,
 or approve. When they say they are done, re-read `plan.json`: apply their notes (rewrite, re-review if you
 changed facts) and come back. When they approve (the desk sets `gates.plan`; or record their chat approval
 with `reelkit approve <project> plan`):
@@ -70,4 +77,5 @@ with `reelkit approve <project> plan`):
 # for each reel with include != false
 mkdir -p <project>/reels/<id> && <write that reel object to> <project>/reels/<id>/script.json
 ```
-Then go to `reel-look`.
+Then go to `reel-look` (first chapter only; the look stays locked for later chapters) or straight to
+`reel-voice`.

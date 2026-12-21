@@ -39,4 +39,8 @@ Read `craft-master` and `craft-look-proof` (Assemble and inspect).
      re-run `reel-scenes` timing and repair the shots whose cues moved.
    - Approved (desk sets `reels.<id>.approved`; or `reelkit approve <project> reel:<id>` after the user
      says so in chat): report where `final.mp4` is and move to the next reel's `reel-voice`.
-6. When every reel is approved, list the finished files and their lengths.
+6. **When every reel of the chapter is approved**, list the chapter's finished files and their lengths, then
+   ask one yes/no question (AskUserQuestion where available): "Chapter <n> is done. Start chapter <n+1>,
+   <title>?" (`reelkit chapter <project>` shows which is next). On yes: `reelkit chapter <project> next`,
+   then `reel-plan` for it. On no, stop; the next run of `reelbay` asks again. Never start a chapter before
+   the previous one is finished, unless the user asks (`--force`).

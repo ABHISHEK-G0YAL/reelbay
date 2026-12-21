@@ -36,9 +36,11 @@
 ```json
 {
   "book": "Title of the book",
+  "chapter": "ch01",
   "reels": [
     {
-      "id": "01-diffusion",
+      "id": "ch01-1-diffusion",
+      "chapter": "ch01",
       "title": "Why a drop of dye spreads",
       "topic_ids": ["topic_1_1"],
       "objective": "What the viewer learns, or the story beat.",
@@ -55,7 +57,9 @@
 ```
 `id` is the folder name under `reels/` (letters, digits, `-`, `_`). `target_seconds` stays inside 1–120.
 `script.phrases`: 1–32 phrases, each ≤165 characters. After gate 1, copy each included reel to
-`reels/<id>/script.json` unchanged.
+`reels/<id>/script.json` unchanged. `plan.json` holds the current chapter only; `reelkit chapter` moves a
+finished chapter's plan to `plans/<chapter id>.json`. `state.json` keeps `chapter` (the current one) and
+`chapters.<id>.started_at`; a chapter is finished when every reel whose script has that `chapter` is approved.
 
 ## style.json (written by `reelkit look`)
 `{id, name, summary, family: reels|vox|manim|anidoodle|custom, colors?, direction, references: [png…],

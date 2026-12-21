@@ -23,7 +23,7 @@ without the service, its queues or an OpenAI/Ollama model.
 | Step | Skill | What happens | Who decides |
 |---|---|---|---|
 | 01 | `book-setup` | Checks the toolchain, creates the project, reads the PDF into a topic tree with passages (`pdf_topics.py`) | — |
-| 02 | `reel-plan` | Groups topics into 25–80 s reels, writes grounded scripts (phrases = captions = cut points) with hook/change/result beats; reviewer checks them against the book | **You**, in the desk's Plan tab |
+| 02 | `reel-plan` | One chapter at a time: splits the chapter into 25–80 s reels, writes grounded scripts (phrases = captions = cut points) with hook/change/result beats; reviewer checks them against the book | **You**, in the desk's Plan tab |
 | 03 | `reel-look` | You pick 1 of 55 looks (or Custom); the agent draws a proof still of your book's first hook beside the reference; reviewer checks it | **You**, in the Look tab |
 | 04 | `reel-voice` | One Qwen3 take, whole-take tempo, forced alignment of every phrase and word | — |
 | 05 | `reel-scenes` | Shots on measured cues, a beat every 1.5–3 s on the words that name it; `reelkit timing` enforces it | — |
@@ -57,6 +57,12 @@ Try it without installing: `claude --plugin-dir ./reelbay` · `copilot --plugin-
 (`../reelbay/` next to them). Plugin installs keep that layout; if you copy by hand, copy all 17 folders.
 The `reel-reviewer` agent is for Claude Code (and Antigravity); other agents start a fresh subagent with
 `skills/reelbay/reference/reviewer.md` as its brief.
+
+### Chapter by chapter
+
+reelbay works through a book one chapter at a time, by its top-level chapters (never topics or subtopics).
+After setup it asks one question, "Start with chapter 1?", plans and makes only that chapter's reels, and
+asks about the next chapter only once you have approved every reel of the current one. You pick the look once.
 
 ### First run
 

@@ -31,6 +31,13 @@ argument-hint: "<book.pdf> [project-dir]"
    can see in the text (write it to `<project>/book/topics.json` in the same shape: chapters with
    `id`, `number`, `title`, `page_index`, `source: [{page_index, text}]`, `children`). A scan
    with no text needs OCR first: tell the user.
-4. **Show the tree** to the user: chapter and topic titles with page numbers, a count of passages and a rough
-   word count per topic. Ask which chapters or topics to turn into reels (default: all of them, in order).
-   Then go to `reel-plan`.
+4. **Show the chapters and start with chapter 1.** reelbay always works **chapter by chapter**: the
+   unit is the book's top-level chapter, never a topic or subtopic (those are only source text inside the
+   chapter). Show the chapter list (number, title, first page, rough word count) in a short table. Do not ask
+   which chapters to make. Ask one yes/no question (AskUserQuestion where available): "Start with chapter 1,
+   <title>?" On yes:
+   ```bash
+   reelkit chapter <project> <first chapter id>
+   ```
+   then go to `reel-plan` for that chapter only. On no, ask which chapter to start from instead, and start
+   that one the same way. Never plan or make more than one chapter at a time.
