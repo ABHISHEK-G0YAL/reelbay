@@ -43,7 +43,7 @@ h1, h2, h3 { margin:0; }
 .style-chip img { width:26px; height:26px; border-radius:50%; object-fit:cover; background:var(--soft); }
 
 /* what needs you */
-.next { flex:none; display:flex; align-items:center; gap:12px; padding:10px 18px; border-bottom:1px solid var(--line); background:linear-gradient(90deg, var(--accent-soft), transparent 80%); }
+.next { flex:none; display:flex; align-items:center; gap:12px; padding:10px 18px; border-bottom:1px solid var(--line); background:linear-gradient(90deg, var(--accent-soft), var(--card) 80%); }
 .next.idle { background:var(--card); }
 .next .icon { width:30px; height:30px; flex:none; border-radius:50%; display:grid; place-items:center; background:var(--accent); color:#fff; font-weight:800; }
 .next.idle .icon { background:var(--soft); color:var(--muted); }
@@ -139,6 +139,8 @@ video.reel-video { width:min(100%, 300px); max-height:62vh; border-radius:10px; 
 .comments .t { color:var(--accent); cursor:pointer; font-family:ui-monospace, Menlo, monospace; margin-right:6px; }
 .comments button { border:0; background:none; color:var(--muted); cursor:pointer; }
 .empty { color:var(--muted); font-size:13px; }
+.decide { margin:12px 0 4px; padding:12px 14px; border:2px solid var(--accent2); border-radius:12px; background:var(--accent-soft); }
+.decide b { display:block; margin-bottom:2px; } .decide p { margin:0 0 10px; font-size:13px; color:var(--muted); }
 
 /* style sheet (modal) */
 .sheet { position:fixed; inset:0; z-index:50; display:none; background:rgba(20,15,40,.35); backdrop-filter:blur(2px); }
@@ -171,17 +173,17 @@ video.reel-video { width:min(100%, 300px); max-height:62vh; border-radius:10px; 
 details.activity { margin-top:16px; font-size:12px; color:var(--muted); }
 details.activity > summary { cursor:pointer; font-weight:600; }
 details.activity div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:1px 0; }
-@media (max-width: 980px) { .work, .work.nopdf { grid-template-columns:1fr; } #pdf-pane { height:60vh; } .summary { grid-template-columns:repeat(2,1fr); } body { height:auto; } }
+@media (max-width: 980px) { .bars { position:sticky; top:0; z-index:30; } .work, .work.nopdf { grid-template-columns:1fr; } #pdf-pane { height:60vh; } .summary { grid-template-columns:repeat(2,1fr); } body { height:auto; } }
 </style>
 </head>
 <body>
-<header class="top">
+<div class="bars"><header class="top">
   <div class="brand">reel<span>bay</span> studio</div>
   <div class="book"><b id="book">…</b><span class="pill" id="method"></span></div>
   <button class="style-chip" id="style-chip" title="Visual style"><img id="style-thumb" alt=""><span id="style-name">Pick a style</span></button>
   <span class="pill run" id="live" title="This page refreshes on its own every few seconds. It shows progress; you steer the work in chat.">live</span>
 </header>
-<div class="next" id="next"><div class="icon" id="next-icon">!</div><div class="text"><b id="next-title">Loading…</b><span id="next-sub"></span></div><div class="row" id="next-actions"></div></div>
+<div class="next" id="next"><div class="icon" id="next-icon">!</div><div class="text"><b id="next-title">Loading…</b><span id="next-sub"></span></div><div class="row" id="next-actions"></div></div></div>
 <div class="work" id="work">
   <section class="pane" id="pdf-pane">
     <div class="pane-head"><button class="icon-btn" id="pdf-toggle" title="Hide or show the PDF">⟨</button><h2>Book</h2><span class="muted small" id="pdf-label"></span></div>
@@ -342,6 +344,9 @@ function renderTree() {
       ${c.batches.length && !n ? '<p class="empty">Planning has started; reels appear here when the first batch is laid out.</p>' : ""}
       ${!c.batches.length ? `<p class="empty">${c.current ? "Starting…" : "Not started. The agent asks before it starts the next chapter."}</p>` : ""}
       ${c.reels.map((r, i) => reelCard(r, i + 1)).join("")}
+      ${c.reels.some(r => r.editable) && !O.gates.plan ? `<div class="decide"><b>Your decision on these ${c.reels.filter(r => r.editable).length} scripts</b>
+        <p>Happy with them? Approve. Want something changed? Open a reel's Script step, edit the lines yourself or write what to change in "Your notes for the agent", untick a reel to drop it, then press "Save and ask for changes" and tell the agent in chat.</p>
+        <div class="row"><button class="btn primary" data-act="approve-plan">Approve these scripts</button><button class="btn" data-act="changes-plan">Save and ask for changes</button><span class="saved" id="decide-saved"></span></div></div>` : ""}
       ${c.batches.filter(b => !b.laid_out).map(b => `<p class="empty">Batch ${b.number} (${b.topics.map(t => esc(t.title)).join(", ")}) is planned after the reels above are approved.</p>`).join("")}
       </div></details>`;
   }).join("");
@@ -350,6 +355,8 @@ function renderTree() {
   $("#tree").querySelectorAll("details.chapter").forEach(d => d.ontoggle = () => { ui.open[d.dataset.ch] = d.open; });
   $("#tree").querySelectorAll("details.reel").forEach(d => { d.ontoggle = () => { ui.open[d.dataset.id] = d.open; if (d.open) fillStage(d); }; if (d.open) fillStage(d); });
   $("#tree").querySelectorAll("[data-final]").forEach(b => b.onclick = () => focusReel(b.dataset.final, "Final"));
+  $("#tree").querySelectorAll('[data-act="approve-plan"]').forEach(b => b.onclick = approvePlan);
+  $("#tree").querySelectorAll('[data-act="changes-plan"]').forEach(b => b.onclick = async () => { await savePlan(); const s = document.querySelector("#decide-saved"); if (s) flash(s, "Saved. Now tell the agent in chat what you changed."); });
 }
 function reelCard(r, n) {
   const cur = current(r), open = ui.open[r.id];
@@ -385,7 +392,7 @@ const PANELS = {
       <label class="field">One line = one caption and a possible picture cut <span class="count"></span></label>
       <textarea class="phrases" rows="${Math.max(5, r.phrases.length + 1)}">${esc(r.phrases.join("\n"))}</textarea>
       <label class="field">Visual beats: hook, change, result</label><textarea class="visuals" rows="3">${esc(r.visuals.join("\n"))}</textarea>
-      <label class="field">Your notes for the agent</label><textarea class="notes" rows="2">${esc(r.notes)}</textarea>
+      <label class="field">Your notes for the agent (what to change in this reel)</label><textarea class="notes" rows="2">${esc(r.notes)}</textarea>
       ${r.why ? `<p class="muted small">Why this reel: ${esc(r.why)}</p>` : ""}
       <div class="row" style="margin-top:8px"><button class="btn primary small save">Save edits</button><span class="saved"></span></div>`
     : `<p class="label">Script ${r.stages[0].detail ? "· " + esc(r.stages[0].detail) : ""}</p><p class="muted small" style="margin:0 0 6px">${esc(r.objective)}</p>
