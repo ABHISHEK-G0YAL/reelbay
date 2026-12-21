@@ -3,348 +3,544 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>reelbay desk</title>
+<title>reelbay studio</title>
 <style>
-:root { --bg:#15161a; --panel:#1f2026; --line:#30323a; --ink:#ececf1; --dim:#9a9ca8; --accent:#f2a18a; --ok:#7fd1a8; --warn:#f3c969; }
+:root {
+  --bg:#f6f4fa; --card:#fff; --soft:#f3f0f9; --line:#e2ddec; --ink:#211e29; --muted:#625c6e;
+  --accent:#5b3fc4; --accent2:#7c5ce0; --accent-soft:#ece6fb; --ok:#1d7a46; --ok-soft:#e1f4e8;
+  --warn:#9a5b00; --warn-soft:#fff1dc; --bad:#b3261e; --bad-soft:#fde7e5; --shadow:0 10px 30px rgba(40,28,90,.10);
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg:#141219; --card:#1d1a24; --soft:#24202d; --line:#342f40; --ink:#ece9f3; --muted:#a49eb3;
+  --accent:#a48bff; --accent2:#8f73f5; --accent-soft:#2c2545; --ok:#71d39b; --ok-soft:#173326;
+  --warn:#f0bc6a; --warn-soft:#3a2c14; --bad:#ff8a80; --bad-soft:#3d1c1a; --shadow:0 10px 30px rgba(0,0,0,.4);
+} }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-header { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:6px 18px; align-items:center; padding:10px 18px; background:#101115; border-bottom:1px solid var(--line); }
-header > * { white-space:nowrap; }
-header h1 { font-size:15px; margin:0; letter-spacing:.04em; }
-header .tabs button { background:none; border:0; color:var(--dim); font:inherit; padding:6px 10px; border-radius:6px; cursor:pointer; }
-header .tabs button.on { color:var(--ink); background:var(--panel); }
-header .gates { margin-left:auto; color:var(--dim); font-size:12px; }
-.gate { padding:2px 8px; border-radius:10px; border:1px solid var(--line); margin-left:6px; }
-.gate.ok { color:var(--ok); border-color:var(--ok); }
-main { padding:18px; max-width:1240px; margin:0 auto; }
-section { display:none; } section.on { display:block; }
-.hint { color:var(--dim); margin:0 0 14px; }
-.card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:14px; }
-.card h3 { margin:0 0 4px; font-size:15px; }
-.meta { color:var(--dim); font-size:12px; }
-textarea, input[type=text] { width:100%; background:#14151a; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:8px; font:13px/1.5 ui-monospace, Menlo, monospace; }
-label.small { display:block; color:var(--dim); font-size:12px; margin:10px 0 4px; }
-.row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-button.act { background:var(--accent); color:#1b1210; border:0; border-radius:6px; padding:8px 14px; font-weight:600; cursor:pointer; }
-button.ghost { background:none; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:7px 12px; cursor:pointer; }
+html, body { height:100%; }
+body { margin:0; display:flex; flex-direction:column; background:var(--bg); color:var(--ink); font:14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+button { font:inherit; color:inherit; }
+a { color:var(--accent); }
+.muted { color:var(--muted); } .small { font-size:12px; }
+h1, h2, h3 { margin:0; }
+
+/* top bar */
+.top { flex:none; display:flex; align-items:center; gap:14px; padding:10px 18px; background:var(--card); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+.brand { font-weight:800; font-size:17px; letter-spacing:-.01em; }
+.brand span { color:var(--accent); }
+.book { min-width:0; flex:1; display:flex; align-items:baseline; gap:10px; }
+.book b { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:15px; }
+.pill { flex:none; display:inline-flex; align-items:center; gap:5px; font-size:12px; padding:2px 10px; border-radius:999px; background:var(--soft); color:var(--muted); white-space:nowrap; }
+.pill.ok { background:var(--ok-soft); color:var(--ok); } .pill.warn { background:var(--warn-soft); color:var(--warn); }
+.pill.bad { background:var(--bad-soft); color:var(--bad); } .pill.run { background:var(--accent-soft); color:var(--accent); }
+.pill.run::before { content:"●"; animation:pulse 1.4s infinite; }
+@keyframes pulse { 50% { opacity:.25; } }
+.btn { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:6px 14px; cursor:pointer; font-weight:600; }
+.btn:hover { border-color:var(--accent2); }
+.btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+.btn.primary:disabled { opacity:.5; cursor:default; }
+.btn.small { padding:3px 10px; font-size:12px; }
+.style-chip { display:inline-flex; align-items:center; gap:8px; cursor:pointer; border:1px solid var(--line); border-radius:999px; padding:3px 12px 3px 3px; background:var(--card); font-weight:600; }
+.style-chip img { width:26px; height:26px; border-radius:50%; object-fit:cover; background:var(--soft); }
+
+/* what needs you */
+.next { flex:none; display:flex; align-items:center; gap:12px; padding:10px 18px; border-bottom:1px solid var(--line); background:linear-gradient(90deg, var(--accent-soft), transparent 80%); }
+.next.idle { background:var(--card); }
+.next .icon { width:30px; height:30px; flex:none; border-radius:50%; display:grid; place-items:center; background:var(--accent); color:#fff; font-weight:800; }
+.next.idle .icon { background:var(--soft); color:var(--muted); }
+.next .text { flex:1; min-width:0; } .next .text b { display:block; }
+.next .text span { color:var(--muted); font-size:13px; }
+
+/* workspace */
+.work { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(460px,46%); }
+.work.nopdf { grid-template-columns:44px minmax(0,1fr); }
+.pane { min-height:0; min-width:0; display:flex; flex-direction:column; }
+.pane-head { flex:none; display:flex; align-items:center; gap:10px; padding:8px 14px; border-bottom:1px solid var(--line); background:var(--card); }
+.pane-head h2 { font-size:14px; }
+#pdf-frame { flex:1; border:0; width:100%; background:#e9e7ec; }
+.nopdf #pdf-frame, .nopdf #pdf-pane .pane-head > :not(#pdf-toggle) { display:none; }
+.nopdf #pdf-pane .pane-head { flex-direction:column; height:100%; padding:8px 4px; }
+#tree-pane { border-left:1px solid var(--line); }
+#tree { flex:1; overflow:auto; padding:14px 16px 60px; }
+.icon-btn { border:1px solid var(--line); background:var(--card); border-radius:8px; width:28px; height:28px; cursor:pointer; flex:none; }
+
+/* book summary */
+.summary { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-bottom:14px; }
+.stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 12px; }
+.stat b { display:block; font-size:20px; line-height:1.2; } .stat span { font-size:12px; color:var(--muted); }
+
+/* finished reels */
+.shelf { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-bottom:14px; }
+.shelf > summary { cursor:pointer; font-weight:700; }
+.shelf-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(110px,1fr)); gap:10px; margin-top:10px; }
+.shelf-grid button { border:0; padding:0; background:none; text-align:left; cursor:pointer; font-size:12px; }
+.shelf-grid .frame { aspect-ratio:9/16; border-radius:10px; overflow:hidden; background:#111; position:relative; }
+.shelf-grid img, .shelf-grid video { width:100%; height:100%; object-fit:cover; display:block; }
+.shelf-grid .frame i { position:absolute; right:6px; bottom:6px; font-style:normal; background:rgba(0,0,0,.6); color:#fff; border-radius:6px; padding:0 6px; }
+
+/* chapters */
+details.chapter { background:var(--card); border:1px solid var(--line); border-radius:14px; margin-bottom:10px; }
+details.chapter > summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; padding:10px 14px; }
+details.chapter > summary::-webkit-details-marker { display:none; }
+details.chapter > summary::before { content:"▸"; color:var(--muted); transition:transform .15s; }
+details.chapter[open] > summary::before { transform:rotate(90deg); }
+details.chapter.current { border-color:var(--accent2); box-shadow:0 0 0 3px var(--accent-soft); }
+.ch-title { flex:1; min-width:0; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ch-body { padding:0 14px 12px; }
+.page-link { border:0; background:none; color:var(--accent); cursor:pointer; font-size:12px; text-decoration:underline; padding:0 2px; white-space:nowrap; }
+.ch-bar { height:5px; border-radius:9px; background:var(--soft); overflow:hidden; margin:0 0 10px; }
+.ch-bar i { display:block; height:100%; background:var(--ok); border-radius:9px; }
+details.planning { margin:0 0 10px; font-size:13px; }
+details.planning > summary { cursor:pointer; color:var(--muted); font-weight:600; }
+table.t { width:100%; border-collapse:collapse; font-size:12px; margin:6px 0; }
+table.t th, table.t td { text-align:left; vertical-align:top; padding:4px 6px; border-bottom:1px solid var(--line); }
+table.t th { color:var(--muted); font-weight:600; }
+
+/* reel cards */
+details.reel { border:1px solid var(--line); border-radius:12px; margin:8px 0; background:var(--card); }
+details.reel[open] { box-shadow:var(--shadow); }
+details.reel.skip { opacity:.55; }
+details.reel > summary { list-style:none; cursor:pointer; padding:10px 12px; display:grid; grid-template-columns:auto 1fr auto; gap:2px 10px; align-items:center; }
+details.reel > summary::-webkit-details-marker { display:none; }
+.num { font-size:11px; font-weight:700; color:var(--accent); background:var(--accent-soft); border-radius:6px; padding:1px 7px; }
+.r-title { font-weight:650; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.r-line { grid-column:2 / 4; font-size:12px; color:var(--muted); }
+.mini { grid-column:1 / 4; display:flex; gap:3px; margin-top:6px; }
+.mini i { flex:1; height:4px; border-radius:9px; background:var(--soft); }
+.mini i.done { background:#b9a6f3; } .mini i.notes, .mini i.held { background:#f0c27a; } .mini i.current { background:var(--accent2); animation:pulse 1.4s infinite; }
+@media (prefers-color-scheme: dark) { .mini i.done { background:#6a55b8; } }
+.r-body { padding:0 12px 12px; }
+.chevrons { display:flex; gap:2px; margin:4px 0 10px; }
+.chevrons button { flex:1; min-width:0; border:0; padding:7px 4px 7px 14px; font-size:12px; font-weight:650; color:var(--muted); background:var(--soft); cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  clip-path:polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%, 9px 50%); }
+.chevrons button:first-child { padding-left:8px; clip-path:polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%); }
+.chevrons button.done { background:var(--accent-soft); color:var(--accent); }
+.chevrons button.notes, .chevrons button.held { background:var(--warn-soft); color:var(--warn); }
+.chevrons button.current { background:var(--accent2); color:#fff; }
+.chevrons button.viewing { box-shadow:inset 0 -3px 0 var(--ink); }
+.stage-panel { border:1px dashed var(--line); border-radius:10px; padding:10px 12px; background:var(--soft); }
+.stage-panel .label { font-size:11px; letter-spacing:.06em; text-transform:uppercase; font-weight:700; color:var(--muted); margin:0 0 6px; }
+.kv { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--muted); margin:0 0 8px; }
+ol.lines { margin:4px 0; padding-left:26px; } ol.lines li { margin:2px 0; } ol.lines li.on { color:var(--accent); font-weight:600; }
+ul.plain { margin:4px 0; padding-left:18px; } ul.plain li { margin:3px 0; }
+textarea, input[type=text] { width:100%; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:8px; font:13px/1.55 ui-monospace, Menlo, monospace; }
+textarea:focus { outline:2px solid var(--accent-soft); border-color:var(--accent2); }
+.field { display:block; font-size:12px; color:var(--muted); margin:10px 0 4px; font-weight:600; }
+.row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
 .saved { color:var(--ok); font-size:12px; }
-.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px; }
-.look { background:var(--panel); border:2px solid var(--line); border-radius:10px; overflow:hidden; cursor:pointer; }
-.look.on { border-color:var(--accent); }
-.look img, .look video { display:block; width:100%; aspect-ratio:9/16; object-fit:cover; background:#000; }
-.look div { padding:6px 8px; font-size:12px; } .look b { display:block; font-size:13px; }
-.filters button { margin-right:6px; }
-.proofs { display:flex; gap:12px; flex-wrap:wrap; } .proofs img { height:360px; border-radius:8px; border:1px solid var(--line); }
-.reel { display:grid; grid-template-columns:340px 1fr; gap:18px; }
-@media (max-width: 760px) { .reel { grid-template-columns:1fr; } .reel video { width:100%; } }
-.reel video { width:340px; max-width:100%; border-radius:10px; background:#000; }
-.reel > * { min-width:0; }
-.comments li { margin:6px 0; } .comments .t { color:var(--accent); cursor:pointer; font-family:ui-monospace, Menlo, monospace; margin-right:6px; }
-.comments button { background:none; border:0; color:var(--dim); cursor:pointer; }
-.empty { color:var(--dim); padding:30px; text-align:center; border:1px dashed var(--line); border-radius:10px; }
-.tag { font-size:11px; padding:1px 6px; border-radius:8px; border:1px solid var(--line); color:var(--dim); margin-left:6px; }
-.tag.ok { color:var(--ok); border-color:var(--ok); } .tag.warn { color:var(--warn); border-color:var(--warn); }
-/* ---------------------------------------------------------------- overview (read-only) */
-#overview.on { display:grid; grid-template-columns:330px minmax(0,1fr) 440px; gap:14px; align-items:start; }
-#overview.nopdf { grid-template-columns:330px minmax(0,1fr); } #overview.nopdf #ov-pdf { display:none; }
-@media (max-width: 1100px) { #overview.on, #overview.nopdf { grid-template-columns:1fr; } }
-main.wide { max-width:none; }
-.ov-col { min-width:0; } .ov-sticky { position:sticky; top:62px; }
-.ov-book h2 { font-size:15px; margin:0 0 2px; } .ov-ch { border-top:1px solid var(--line); padding:8px 2px; }
-.ov-ch > .row { cursor:pointer; gap:6px; flex-wrap:nowrap; } .ov-ch .t { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.ov-ch.cur > .row .t { color:var(--accent); }
-.pg { background:none; border:1px solid var(--line); color:var(--dim); border-radius:5px; font-size:11px; padding:0 5px; cursor:pointer; }
-.pg:hover { color:var(--ink); }
-.ov-batch { margin:6px 0 4px 10px; padding-left:8px; border-left:2px solid var(--line); }
-.ov-batch .meta { margin:2px 0; }
-.ov-reel { display:flex; gap:8px; align-items:center; padding:4px 6px; border-radius:6px; cursor:pointer; }
-.ov-reel:hover { background:#262730; } .ov-reel.on { background:#2c2d37; outline:1px solid var(--accent); }
-.ov-reel .t { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; }
-.dots { display:flex; gap:2px; flex:none; } .dot { width:7px; height:7px; border-radius:2px; background:#3a3c46; }
-.dot.done { background:var(--ok); } .dot.notes, .dot.partial { background:var(--warn); }
-.strip { display:grid; grid-template-columns:repeat(9, minmax(0,1fr)); gap:4px; margin:10px 0 4px; }
-.stage { background:#17181d; border:1px solid var(--line); border-top:3px solid #3a3c46; border-radius:6px; padding:6px; font-size:11px; min-width:0; }
-.stage b { display:block; font-size:11px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.stage span { color:var(--dim); display:block; overflow:hidden; text-overflow:ellipsis; }
-.stage.done { border-top-color:var(--ok); } .stage.notes, .stage.partial { border-top-color:var(--warn); }
-@media (max-width: 700px) { .strip { grid-template-columns:repeat(3, minmax(0,1fr)); } }
-.ov-phrases { margin:6px 0 0; padding-left:24px; font-size:13px; } .ov-phrases li { margin:2px 0; }
-.ov-thumbs { display:flex; gap:8px; flex-wrap:wrap; } .ov-thumbs img { height:150px; border-radius:6px; border:1px solid var(--line); }
-.ov-feed { font-size:12px; max-height:320px; overflow:auto; } .ov-feed div { padding:2px 0; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.ov-feed b { color:var(--ink); font-weight:500; }
-#ov-pdf iframe { width:100%; height:calc(100vh - 120px); border:1px solid var(--line); border-radius:8px; background:#fff; }
-.ov-bar { display:flex; gap:8px; align-items:center; margin-bottom:8px; } .ov-bar .meta { flex:1; }
-.live { width:8px; height:8px; border-radius:50%; background:var(--ok); display:inline-block; margin-right:6px; animation:pulse 2s infinite; }
-@keyframes pulse { 50% { opacity:.3; } }
-table.ov { width:100%; border-collapse:collapse; font-size:12px; } table.ov td, table.ov th { border-bottom:1px solid var(--line); padding:5px 6px; text-align:left; vertical-align:top; }
-table.ov th { color:var(--dim); font-weight:500; }
+.live { min-height:1.6em; font-size:15px; font-weight:600; margin:8px 0 2px; }
+audio { width:100%; }
+video.reel-video { width:min(100%, 300px); max-height:62vh; border-radius:10px; background:#000; display:block; }
+.stills { display:grid; grid-template-columns:repeat(auto-fill, minmax(92px,1fr)); gap:8px; }
+.stills figure { margin:0; font-size:11px; color:var(--muted); }
+.stills img { width:100%; aspect-ratio:9/16; object-fit:cover; border-radius:8px; border:2px solid transparent; background:#ddd; display:block; cursor:zoom-in; }
+.stills figure.pass img { border-color:#8fd3a9; } .stills figure.fix img { border-color:#f0c27a; }
+.final { display:grid; grid-template-columns:auto 1fr; gap:14px; } @media (max-width:1300px) { .final { grid-template-columns:1fr; } }
+.comments { margin:6px 0; padding-left:0; list-style:none; } .comments li { margin:4px 0; }
+.comments .t { color:var(--accent); cursor:pointer; font-family:ui-monospace, Menlo, monospace; margin-right:6px; }
+.comments button { border:0; background:none; color:var(--muted); cursor:pointer; }
+.empty { color:var(--muted); font-size:13px; }
+
+/* style sheet (modal) */
+.sheet { position:fixed; inset:0; z-index:50; display:none; background:rgba(20,15,40,.35); backdrop-filter:blur(2px); }
+.sheet.on { display:block; }
+.sheet-box { position:absolute; inset:24px; max-width:1280px; margin:0 auto; background:var(--card); border-radius:18px; box-shadow:var(--shadow); display:flex; flex-direction:column; overflow:hidden; }
+.sheet-head { flex:none; display:flex; align-items:center; gap:12px; padding:14px 20px; border-bottom:1px solid var(--line); }
+.sheet-head h2 { font-size:18px; flex:1; }
+.sheet-body { flex:1; overflow:auto; padding:16px 20px; }
+.sheet-foot { flex:none; display:flex; align-items:center; gap:12px; padding:12px 20px; border-top:1px solid var(--line); background:var(--soft); }
+.steps { display:flex; gap:8px; margin:0 0 14px; flex-wrap:wrap; }
+.steps span { font-size:12px; padding:3px 10px; border-radius:999px; background:var(--soft); color:var(--muted); }
+.steps span.done { background:var(--ok-soft); color:var(--ok); } .steps span.now { background:var(--accent); color:#fff; }
+.filters { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 12px; }
+.filters button { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:4px 12px; cursor:pointer; font-size:13px; }
+.filters button.on { background:var(--ink); color:var(--card); border-color:var(--ink); }
+.looks { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:12px; }
+.look { border:2px solid var(--line); border-radius:14px; overflow:hidden; cursor:pointer; background:var(--card); display:flex; flex-direction:column; transition:transform .1s; }
+.look:hover { transform:translateY(-2px); border-color:var(--accent2); }
+.look.on { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+.look .art { aspect-ratio:9/16; background:var(--soft); position:relative; }
+.look .art img, .look .art video { width:100%; height:100%; object-fit:cover; display:block; }
+.look .art .tick { position:absolute; top:8px; right:8px; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; display:none; place-items:center; font-weight:800; }
+.look.on .art .tick { display:grid; }
+.look .art .motion { position:absolute; left:8px; bottom:8px; font-size:10px; background:rgba(0,0,0,.55); color:#fff; border-radius:6px; padding:1px 6px; }
+.look .cap { padding:8px 10px; font-size:12px; color:var(--muted); } .look .cap b { display:block; color:var(--ink); font-size:13px; }
+.look.custom .art { display:grid; place-items:center; background:linear-gradient(140deg, #342657, #7c5ce0); color:#fff; font-weight:800; font-size:16px; text-align:center; padding:12px; }
+.proofs { display:flex; gap:14px; flex-wrap:wrap; } .proofs img { height:380px; border-radius:10px; border:1px solid var(--line); cursor:zoom-in; }
+.lightbox { position:fixed; inset:0; z-index:60; display:none; place-items:center; background:rgba(0,0,0,.8); cursor:zoom-out; }
+.lightbox.on { display:grid; } .lightbox img, .lightbox video { max-width:92vw; max-height:92vh; border-radius:10px; }
+details.activity { margin-top:16px; font-size:12px; color:var(--muted); }
+details.activity > summary { cursor:pointer; font-weight:600; }
+details.activity div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:1px 0; }
+@media (max-width: 980px) { .work, .work.nopdf { grid-template-columns:1fr; } #pdf-pane { height:60vh; } .summary { grid-template-columns:repeat(2,1fr); } body { height:auto; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>reelbay desk · <span id="name"></span></h1>
-  <div class="tabs"><button data-tab="overview">Overview</button><button data-tab="plan">1 · Plan &amp; scripts</button><button data-tab="look">2 · Look</button><button data-tab="reels">3 · Reels</button></div>
-  <div class="gates" id="gates"></div>
+<header class="top">
+  <div class="brand">reel<span>bay</span> studio</div>
+  <div class="book"><b id="book">…</b><span class="pill" id="method"></span></div>
+  <button class="style-chip" id="style-chip" title="Visual style"><img id="style-thumb" alt=""><span id="style-name">Pick a style</span></button>
+  <span class="pill run" id="live" title="This page refreshes on its own every few seconds. It shows progress; you steer the work in chat.">live</span>
 </header>
-<main>
-<section id="overview">
-  <div class="ov-col"><div class="card ov-sticky" id="ov-tree"></div></div>
-  <div class="ov-col">
-    <div id="ov-detail"></div>
-    <div class="card"><h3><span class="live"></span>Activity <span class="meta">files the agent and the desk changed, newest first · refreshes every few seconds · this tab only shows progress; you steer everything in chat</span></h3>
-      <div class="ov-feed" id="ov-feed"></div></div>
+<div class="next" id="next"><div class="icon" id="next-icon">!</div><div class="text"><b id="next-title">Loading…</b><span id="next-sub"></span></div><div class="row" id="next-actions"></div></div>
+<div class="work" id="work">
+  <section class="pane" id="pdf-pane">
+    <div class="pane-head"><button class="icon-btn" id="pdf-toggle" title="Hide or show the PDF">⟨</button><h2>Book</h2><span class="muted small" id="pdf-label"></span></div>
+    <iframe id="pdf-frame" title="Book PDF"></iframe>
+  </section>
+  <aside class="pane" id="tree-pane">
+    <div class="pane-head"><h2>Chapters and reels</h2><span class="muted small" id="tree-sub"></span></div>
+    <div id="tree"></div>
+  </aside>
+</div>
+
+<div class="sheet" id="sheet"><div class="sheet-box">
+  <div class="sheet-head"><h2>Visual style</h2><button class="btn" id="sheet-close">Close</button></div>
+  <div class="sheet-body">
+    <div class="steps" id="steps"></div>
+    <p class="muted" style="margin:0 0 12px">Pick one look for the whole book. The stills show the look, not what your book's reels will show. Hover a card to play its motion preview.</p>
+    <div class="filters" id="filters"></div>
+    <div class="looks" id="looks"></div>
+    <div id="custom-box" style="display:none;margin-top:14px">
+      <label class="field">Describe the look (wins over any reference images when they disagree)</label>
+      <textarea id="custom" rows="3" placeholder="e.g. rough indigo contours on cream paper; orange marks reveal the important change"></textarea>
+      <p class="muted small">Reference images: give their paths to the agent in chat.</p>
+    </div>
+    <div id="proof-box" style="display:none;margin-top:20px">
+      <h3>Proof stills <span class="muted small">your book's first hook, drawn in this look, beside the reference</span></h3>
+      <div class="proofs" id="proofs" style="margin:10px 0"></div>
+      <label class="field">Notes on the proof</label>
+      <textarea id="look-notes" rows="3"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" id="look-notes-save">Save notes</button><button class="btn primary" id="look-approve">Approve this look</button><span class="saved" id="look-saved2"></span></div>
+    </div>
   </div>
-  <div class="ov-col ov-sticky" id="ov-pdf"><div class="ov-bar"><span class="meta" id="ov-pdf-label">Book PDF</span><button class="ghost" id="ov-pdf-hide">Hide PDF</button></div><iframe id="ov-frame" title="Book PDF"></iframe></div>
-</section>
-<section id="plan">
-  <p class="hint">Edit the scripts here. One line is one caption phrase and a possible picture cut. Untick a reel to skip it. Save, then tell the agent in chat; or approve the whole plan.</p>
-  <div id="plan-list"></div>
-  <div class="row"><button class="act" id="plan-save">Save plan</button><button class="ghost" id="plan-approve">Save and approve plan</button><span class="saved" id="plan-saved"></span></div>
-</section>
-<section id="look">
-  <p class="hint">Pick one look for the whole book. The agent then draws a proof still from your own material in that look; it shows up below for your verdict.</p>
-  <div class="row filters" id="filters"></div>
-  <div class="grid" id="looks" style="margin-top:12px"></div>
-  <div class="card" style="margin-top:14px">
-    <h3>Custom look</h3>
-    <label class="small">Written direction (wins over the images when they disagree)</label>
-    <input type="text" id="custom" placeholder="e.g. warm risograph, two inks, big hand-lettered numbers">
-    <div class="row" style="margin-top:10px"><button class="act" id="look-save">Save my pick</button><span class="saved" id="look-saved"></span></div>
-  </div>
-  <div class="card">
-    <h3>Proof stills <span class="meta" id="locked"></span></h3>
-    <div class="proofs" id="proofs"></div>
-    <label class="small">Notes on the proof</label>
-    <textarea id="look-notes" rows="3"></textarea>
-    <div class="row" style="margin-top:10px"><button class="ghost" id="look-notes-save">Save notes</button><button class="act" id="look-approve">Approve this look</button><span class="saved" id="look-saved2"></span></div>
-  </div>
-</section>
-<section id="reels">
-  <p class="hint">Play a reel, pause where something is wrong and press <b>C</b> (or the button) to comment at that time. Then approve it or ask for changes.</p>
-  <div id="reel-list"></div>
-</section>
-</main>
+  <div class="sheet-foot"><span id="pick-label" class="muted">No style picked yet.</span><span style="flex:1"></span><span class="saved" id="look-saved"></span><button class="btn primary" id="look-save" disabled>Use this style</button></div>
+</div></div>
+<div class="lightbox" id="lightbox"></div>
+
 <script>
 const $ = s => document.querySelector(s);
-let data, family = "all";
-const flash = (id, text) => { $(id).textContent = text; setTimeout(() => $(id).textContent = "", 2500); };
-const post = (url, body) => fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})}).then(r => r.json());
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const post = (url, body) => fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})}).then(r => r.json());
 const fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+const ago = t => { const s = Date.now() / 1000 - t; return s < 60 ? `${s | 0}s ago` : s < 3600 ? `${s / 60 | 0} min ago` : s < 86400 ? `${s / 3600 | 0} h ago` : `${s / 86400 | 0} d ago`; };
+const pages = p => p ? (p[0] === p[1] ? `p. ${p[0] + 1}` : `p. ${p[0] + 1}–${p[1] + 1}`) : "";
+const flash = (el, text) => { el.textContent = text; setTimeout(() => el.textContent = "", 3000); };
 
-document.querySelectorAll("header .tabs button").forEach(b => b.onclick = () => show(b.dataset.tab));
-var show = function (tab) {
-  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === tab));
-  document.querySelectorAll("header .tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
-  location.hash = tab;
+let P = null, O = null;            // /api/project and /api/overview
+let family = "all", pick = null;    // style sheet
+const ui = {open: {}, view: {}, dirty: new Set(), page: null, sig: ""};
+
+// ------------------------------------------------------------------ data
+async function refresh(force) {
+  try { [P, O] = await Promise.all([fetch("/api/project").then(r => r.json()), fetch("/api/overview").then(r => r.json())]); }
+  catch (e) { $("#live").className = "pill bad"; $("#live").textContent = "desk offline"; return; }
+  $("#live").className = "pill run"; $("#live").textContent = "live";
+  renderTop(); renderNext();
+  const sig = JSON.stringify([O.chapters, O.gates, P.state, O.look]);
+  if (force || sig !== ui.sig) {
+    if (ui.dirty.size && !force) { $("#tree-sub").innerHTML = '<span class="pill warn">new progress arrived · save your edits to see it</span>'; }
+    else { ui.sig = sig; renderTree(); }
+  }
+  if (O.pdf && ui.page === null) goPage(O.chapters.find(c => c.current)?.page_index ?? 0);
+  if ($("#sheet").classList.contains("on")) renderProofs();
+}
+const reels = () => O.chapters.flatMap(c => c.reels);
+const findReel = id => reels().find(r => r.id === id);
+const styleChosen = () => !!(P.style && P.style.id);
+const lookOf = id => P.looks[id];
+
+// ------------------------------------------------------------------ top + next
+function renderTop() {
+  $("#book").textContent = O.book || O.name;
+  $("#method").textContent = `${O.chapters.length} chapters · ${O.method || "outline"}`;
+  const id = P.style.id || P.choice.id, look = id && (lookOf(id) || (id === "custom" ? {name: "Custom"} : null));
+  $("#style-name").textContent = look ? `${look.name}${P.style.id ? "" : " (picked, not locked yet)"}` : "Pick a style";
+  $("#style-thumb").src = look?.reference || ""; $("#style-thumb").style.display = look?.reference ? "" : "none";
+}
+function nextStep() {
+  const g = O.gates || {}, cur = O.chapters.find(c => c.current);
+  if (!styleChosen() && !P.choice.id) return {title: "Pick a visual style for the book", sub: "One look for every reel, chosen before anything is drawn. Then tell the agent in chat.", act: [["Choose a style", openSheet, true]]};
+  if (!styleChosen()) return {title: `Style picked: ${lookOf(P.choice.id)?.name || "Custom"}`, sub: "Tell the agent in chat to lock it and go on.", act: [["Change", openSheet]]};
+  const waiting = cur ? cur.reels.filter(r => r.editable) : [];
+  if (!g.plan && waiting.length) {
+    const batch = cur.batches.find(b => b.laid_out && waiting.some(r => r.batch === b.number));
+    return {title: `${cur.title}: ${waiting.length} scripts are waiting for you`, sub: `Batch ${batch?.number ?? "?"} of ${cur.batches.length}. Open a reel's Script step to read or edit it, untick any to skip, then approve.`,
+      act: [["Read the first script", () => focusReel(waiting[0].id, "Script")], ["Approve these scripts", approvePlan, true]]};
+  }
+  if (!g.look && P.proofs.length) return {title: "A proof still of your look is ready", sub: "See it beside the reference, leave notes or approve the look.", act: [["Open the proof", openSheet, true]]};
+  const watch = reels().filter(r => r.final && !r.approved);
+  if (watch.length) return {title: `${watch.length} finished reel${watch.length > 1 ? "s" : ""} to watch`, sub: "Comment at any moment, then approve or ask for changes.", act: [["Watch " + watch[0].title, () => focusReel(watch[0].id, "Final"), true]]};
+  const last = O.activity[0];
+  return {idle: true, title: "Nothing needs you right now", sub: last ? `Latest change: ${last.path}, ${ago(last.t)}. Steer the work in chat.` : "Steer the work in chat."};
+}
+function renderNext() {
+  const n = nextStep();
+  $("#next").classList.toggle("idle", !!n.idle); $("#next-icon").textContent = n.idle ? "✓" : "!";
+  $("#next-title").textContent = n.title; $("#next-sub").textContent = n.sub;
+  $("#next-actions").innerHTML = "";
+  (n.act || []).forEach(([label, fn, primary]) => { const b = document.createElement("button"); b.className = "btn" + (primary ? " primary" : ""); b.textContent = label; b.onclick = fn; $("#next-actions").append(b); });
 }
 
-async function load() {
-  data = await fetch("/api/project").then(r => r.json());
-  $("#name").textContent = data.name;
-  const g = data.state.gates || {}, reels = data.state.reels || {};
-  const done = Object.values(reels).filter(r => r.approved).length;
-  $("#gates").innerHTML = `<span class="gate ${g.plan ? "ok" : ""}">plan ${g.plan ? "✓" : "open"}</span>` +
-    `<span class="gate ${g.look ? "ok" : ""}">look ${g.look ? "✓" : "open"}</span>` +
-    `<span class="gate ${data.reels.length && done === data.reels.length ? "ok" : ""}">reels ${done}/${data.reels.length}</span>`;
-  renderPlan(); renderLooks(); renderReels();
+// ------------------------------------------------------------------ pdf
+function goPage(i) {
+  if (!O.pdf || i === null || i === undefined || i === "" || isNaN(i)) return;
+  ui.page = +i; $("#pdf-frame").src = `/media/${O.pdf}?p=${i}#page=${+i + 1}`; $("#pdf-label").textContent = `page ${+i + 1}`;
+  $("#work").classList.remove("nopdf"); $("#pdf-toggle").textContent = "⟨";
 }
+$("#pdf-toggle").onclick = () => { const w = $("#work"); w.classList.toggle("nopdf"); $("#pdf-toggle").textContent = w.classList.contains("nopdf") ? "⟩" : "⟨"; };
+document.addEventListener("click", e => { const b = e.target.closest("[data-page]"); if (b) { e.preventDefault(); e.stopPropagation(); goPage(b.dataset.page); } }, true);
 
-// ---------------------------------------------------------------- plan
-function renderPlan() {
-  const reels = data.plan.reels || [];
-  if (!reels.length) { $("#plan-list").innerHTML = '<div class="empty">No plan yet. The agent writes plan.json after reading the book.</div>'; return; }
-  $("#plan-list").innerHTML = reels.map((r, i) => {
-    const words = (r.script?.phrases || []).join(" ").split(/\s+/).filter(Boolean).length;
-    return `<div class="card" data-i="${i}">
-      <div class="row"><input type="checkbox" class="inc" ${r.include === false ? "" : "checked"}>
-      <h3>${esc(r.id)} · ${esc(r.title)}</h3>
-      <span class="meta">${esc((r.topic_ids || []).join(", "))} · target ${esc((r.target_seconds || []).join("–"))} s · ${words} words ≈ ${(words / 2.5).toFixed(0)} s</span></div>
-      <p class="meta">${esc(r.objective)}${r.why ? " · " + esc(r.why) : ""}</p>
-      <label class="small">Script (one phrase per line)</label>
-      <textarea class="phrases" rows="${Math.max(4, (r.script?.phrases || []).length + 1)}">${esc((r.script?.phrases || []).join("\n"))}</textarea>
-      <label class="small">Visual beats: hook, change, result</label>
-      <textarea class="visuals" rows="3">${esc((r.visuals || []).join("\n"))}</textarea>
-      <label class="small">Your notes for the agent</label>
-      <textarea class="notes" rows="2">${esc(r.notes || "")}</textarea></div>`;
+// ------------------------------------------------------------------ tree
+const STAGES = ["Script", "Review", "Voice", "Scenes", "Shots", "Edit", "Final"];
+function current(r) { const i = r.stages.findIndex(s => s.status !== "done" && s.status !== "notes"); return i < 0 ? STAGES.length - 1 : i; }
+function reelLine(r) {
+  if (r.approved) return "Approved by you";
+  if (!r.include) return "Skipped (unticked in the plan)";
+  if (r.editable) return "Script drafted · waiting for you to approve the plan";
+  const s = r.stages, done = n => s.find(x => x.name === n).status === "done";
+  if (r.final) return done("Final") ? "Finished and checked · waiting for you to watch it" : "Final video rendered · being checked";
+  if (done("Edit")) return "Master edit rendered · next: final video";
+  if (s[4].status === "held") return `Shots: ${s[4].detail} · next: the rest of the shots`;
+  if (done("Scenes")) return `${s[3].detail} planned · next: drawing the shots`;
+  if (done("Voice")) return `Narration ready (${s[2].detail}) · next: scene planning`;
+  if (!O.look.locked) return "Script approved · next: the look's proof still";
+  return "Script approved · next: narration";
+}
+function pill(r) {
+  if (r.approved) return '<span class="pill ok">approved</span>';
+  if (!r.include) return '<span class="pill">skipped</span>';
+  if (r.editable || (r.final && r.stages[6].status === "done")) return '<span class="pill warn">waiting for you</span>';
+  return `<span class="pill">${esc(STAGES[current(r)].toLowerCase())}</span>`;
+}
+function renderTree() {
+  const all = reels(), fin = all.filter(r => r.final);
+  const doneCh = O.chapters.filter(c => c.reels.length && c.reels.every(r => r.approved || !r.include) && c.batches.every(b => b.laid_out)).length;
+  $("#tree-sub").textContent = "";
+  let html = `<div class="summary">
+    <div class="stat"><b>${doneCh}/${O.chapters.length}</b><span>chapters done</span></div>
+    <div class="stat"><b>${all.length}</b><span>reels planned</span></div>
+    <div class="stat"><b>${fin.length}</b><span>rendered</span></div>
+    <div class="stat"><b>${all.filter(r => r.approved).length}</b><span>approved</span></div></div>`;
+  if (fin.length) html += `<details class="shelf" open><summary>Finished reels (${fin.length})</summary><div class="shelf-grid">${fin.map(r =>
+    `<button data-final="${r.id}"><div class="frame">${r.poster ? `<img src="/media/${r.poster}" loading="lazy">` : `<video src="/media/${r.final}#t=1" preload="metadata" muted></video>`}<i>▶ ${r.verify?.video_seconds ? r.verify.video_seconds.toFixed(0) + " s" : ""}</i></div><div style="margin-top:4px"><b>${esc(r.title)}</b></div>${r.approved ? '<span class="pill ok">approved</span>' : '<span class="pill warn">to watch</span>'}</button>`).join("")}</div></details>`;
+  html += O.chapters.map(c => {
+    const n = c.reels.length, ok = c.reels.filter(r => r.approved).length;
+    const open = ui.open[c.id] ?? c.current;
+    const planned = c.batches.filter(b => b.laid_out).length;
+    const status = !c.batches.length ? '<span class="muted small">not started</span>'
+      : `<span class="pill ${ok === n && planned === c.batches.length ? "ok" : c.current ? "run" : ""}">${n} reels · ${ok} approved${planned < c.batches.length ? ` · batch ${planned}/${c.batches.length}` : ""}</span>`;
+    const planning = c.batches.length ? `<details class="planning"><summary>How this chapter was planned · ${c.batches.length} batch${c.batches.length > 1 ? "es" : ""}, ${c.words} words</summary>
+      <table class="t"><tr><th>Batch</th><th>Topic</th><th>Blocks</th><th>Pages</th><th>Words</th><th>Timed</th><th>Reels</th></tr>
+      ${c.batches.map(b => b.topics.map((t, i) => {
+        const made = c.reels.filter(r => r.batch === b.number && (r.topic_ids || []).includes(t.id)).length;
+        return `<tr><td>${i ? "" : `${b.number} · ${b.laid_out ? "laid out" : b.working ? "timed" : "not yet"}`}</td><td>${esc(t.title)}</td><td>${t.blocks.join("–")}</td><td><button class="page-link" data-page="${t.pages[0]}">${pages(t.pages)}</button></td><td>${t.words}</td><td>${t.seconds ? t.seconds.toFixed(0) + " s" : "–"}</td><td>${b.laid_out ? made || "–" : ""}</td></tr>`;
+      }).join("")).join("")}</table>
+      <p class="muted small">As in document-reels: each topic's narration is timed; under 25 s it merges, over 80 s it splits, and every reel aims at 25–80 s.</p></details>` : "";
+    return `<details class="chapter ${c.current ? "current" : ""}" data-ch="${c.id}" ${open ? "open" : ""}>
+      <summary><span class="ch-title">${esc(c.title)}</span><button class="page-link" data-page="${c.page_index}">${pages([c.page_index, c.page_index])}</button>${status}</summary>
+      <div class="ch-body">${n ? `<div class="ch-bar"><i style="width:${(100 * ok / n).toFixed(0)}%"></i></div>` : ""}${planning}
+      ${c.batches.length && !n ? '<p class="empty">Planning has started; reels appear here when the first batch is laid out.</p>' : ""}
+      ${!c.batches.length ? `<p class="empty">${c.current ? "Starting…" : "Not started. The agent asks before it starts the next chapter."}</p>` : ""}
+      ${c.reels.map((r, i) => reelCard(r, i + 1)).join("")}
+      ${c.batches.filter(b => !b.laid_out).map(b => `<p class="empty">Batch ${b.number} (${b.topics.map(t => esc(t.title)).join(", ")}) is planned after the reels above are approved.</p>`).join("")}
+      </div></details>`;
   }).join("");
+  html += `<details class="activity"><summary>Recent activity</summary>${O.activity.slice(0, 25).map(a => `<div>${ago(a.t)} · ${esc(a.path)}</div>`).join("")}</details>`;
+  $("#tree").innerHTML = html;
+  $("#tree").querySelectorAll("details.chapter").forEach(d => d.ontoggle = () => { ui.open[d.dataset.ch] = d.open; });
+  $("#tree").querySelectorAll("details.reel").forEach(d => { d.ontoggle = () => { ui.open[d.dataset.id] = d.open; if (d.open) fillStage(d); }; if (d.open) fillStage(d); });
+  $("#tree").querySelectorAll("[data-final]").forEach(b => b.onclick = () => focusReel(b.dataset.final, "Final"));
 }
-function collectPlan() {
-  const plan = structuredClone(data.plan);
-  document.querySelectorAll("#plan-list .card").forEach(card => {
-    const r = plan.reels[card.dataset.i];
-    r.include = card.querySelector(".inc").checked;
-    r.script = {...(r.script || {}), phrases: card.querySelector(".phrases").value.split("\n").map(s => s.trim()).filter(Boolean)};
-    r.visuals = card.querySelector(".visuals").value.split("\n").map(s => s.trim()).filter(Boolean);
-    r.notes = card.querySelector(".notes").value.trim();
-  });
-  return plan;
+function reelCard(r, n) {
+  const cur = current(r), open = ui.open[r.id];
+  const cls = (s, i) => s.status === "done" ? "done" : s.status === "notes" || s.status === "held" ? s.status : i === cur && !r.editable && !r.approved ? "current" : "";
+  return `<details class="reel ${r.include ? "" : "skip"}" data-id="${r.id}" ${open ? "open" : ""}>
+    <summary><span class="num">Reel ${n}</span><span class="r-title">${esc(r.title)}</span>${pill(r)}
+      <span class="r-line">${esc(reelLine(r))}</span>
+      <div class="mini">${r.stages.map((s, i) => `<i class="${cls(s, i)}" title="${s.name}: ${s.status}"></i>`).join("")}</div></summary>
+    <div class="r-body">
+      <div class="kv"><span>${r.kind === "split" ? "part of a long topic" : r.kind === "merge" ? "merged short topics" : "one topic"}</span><span>blocks ${r.blocks ? r.blocks.join("–") : "–"}</span><button class="page-link" data-page="${r.pages ? r.pages[0] : ""}">${pages(r.pages)}</button><span>target ${r.target ? r.target.join("–") : "–"} s</span><span>batch ${r.batch ?? "–"}</span></div>
+      <div class="chevrons">${r.stages.map((s, i) => `<button data-stage="${s.name}" class="${cls(s, i)}">${s.name}</button>`).join("")}</div>
+      <div class="stage-panel"></div>
+    </div></details>`;
 }
-$("#plan-save").onclick = async () => { await post("/api/plan", collectPlan()); flash("#plan-saved", "Saved plan.json. Tell the agent in chat."); load(); };
-$("#plan-approve").onclick = async () => { await post("/api/plan", collectPlan()); await post("/api/approve/plan"); flash("#plan-saved", "Plan approved."); load(); };
+function focusReel(id, stage) {
+  const ch = O.chapters.find(c => c.reels.some(r => r.id === id)); if (ch) ui.open[ch.id] = true;
+  ui.open[id] = true; if (stage) ui.view[id] = stage; renderTree();
+  const el = document.querySelector(`details.reel[data-id="${id}"]`); el?.scrollIntoView({behavior: "smooth", block: "start"});
+  const r = findReel(id); if (r?.pages) goPage(r.pages[0]);
+}
 
-// ---------------------------------------------------------------- look
-function renderLooks() {
-  const fams = ["all", "reels", "vox", "anidoodle", "manim"];
-  $("#filters").innerHTML = fams.map(f => `<button class="ghost ${f === family ? "on" : ""}" data-f="${f}">${f}</button>`).join("");
-  $("#filters").querySelectorAll("button").forEach(b => b.onclick = () => { family = b.dataset.f; renderLooks(); });
-  const chosen = data.choice.id || data.style.id;
-  $("#looks").innerHTML = Object.values(data.looks).filter(l => family === "all" || l.family === family).map(l =>
-    `<div class="look ${l.id === chosen ? "on" : ""}" data-id="${l.id}" title="${esc(l.direction)}">
-      ${l.reference ? `<img loading="lazy" src="${l.reference}" ${l.clip ? `data-clip="${l.clip}"` : ""}>` : ""}
-      <div><b>${esc(l.name)}</b>${esc(l.summary || "")}</div></div>`).join("");
-  $("#looks").querySelectorAll(".look").forEach(card => {
-    card.onclick = () => { data.choice = {id: card.dataset.id}; renderLooks(); };
-    const img = card.querySelector("img[data-clip]");
-    if (img) card.onmouseenter = () => { const v = document.createElement("video"); Object.assign(v, {src: img.dataset.clip, muted: true, loop: true, autoplay: true, playsInline: true}); img.replaceWith(v); };
-  });
-  $("#custom").value = data.choice.custom || "";
-  $("#locked").textContent = data.style.name ? `locked look: ${data.style.name}` : "";
-  $("#proofs").innerHTML = data.proofs.length ? data.proofs.map(p => `<a href="/media/${p}" target="_blank"><img src="/media/${p}?v=${Date.now()}"></a>`).join("")
-    : '<div class="empty" style="width:100%">No proof yet. The agent saves proof stills to look/*.png.</div>';
-  $("#look-notes").value = data.look_feedback.notes || "";
+// ------------------------------------------------------------------ stage panels
+function fillStage(card) {
+  const r = findReel(card.dataset.id), view = ui.view[r.id] || (r.editable ? "Script" : r.final ? "Final" : STAGES[current(r)]);
+  card.querySelectorAll(".chevrons button").forEach(b => { b.classList.toggle("viewing", b.dataset.stage === view); b.onclick = e => { e.preventDefault(); ui.view[r.id] = b.dataset.stage; fillStage(card); }; });
+  const panel = card.querySelector(".stage-panel");
+  panel.innerHTML = PANELS[view](r); (WIRE[view] || (() => {}))(panel, r, card);
 }
-$("#look-save").onclick = async () => {
-  const custom = $("#custom").value.trim();
-  const choice = custom ? {id: "custom", custom} : data.choice;
-  if (!choice.id) return flash("#look-saved", "Pick a look first.");
-  await post("/api/look", {choice}); flash("#look-saved", "Saved look/choice.json. Tell the agent in chat."); load();
+const PANELS = {
+  Script: r => r.editable ? `<p class="label">Script · edit freely until you approve the plan</p>
+      <p class="muted small" style="margin:0 0 6px">${esc(r.objective)}</p>
+      <label class="row small"><input type="checkbox" class="inc" ${r.include ? "checked" : ""}> Make this reel</label>
+      <label class="field">One line = one caption and a possible picture cut <span class="count"></span></label>
+      <textarea class="phrases" rows="${Math.max(5, r.phrases.length + 1)}">${esc(r.phrases.join("\n"))}</textarea>
+      <label class="field">Visual beats: hook, change, result</label><textarea class="visuals" rows="3">${esc(r.visuals.join("\n"))}</textarea>
+      <label class="field">Your notes for the agent</label><textarea class="notes" rows="2">${esc(r.notes)}</textarea>
+      ${r.why ? `<p class="muted small">Why this reel: ${esc(r.why)}</p>` : ""}
+      <div class="row" style="margin-top:8px"><button class="btn primary small save">Save edits</button><span class="saved"></span></div>`
+    : `<p class="label">Script ${r.stages[0].detail ? "· " + esc(r.stages[0].detail) : ""}</p><p class="muted small" style="margin:0 0 6px">${esc(r.objective)}</p>
+      ${r.phrases.length ? `<ol class="lines">${r.phrases.map(p => `<li>${esc(p)}</li>`).join("")}</ol>` : '<p class="empty">Not drafted yet.</p>'}
+      ${r.visuals.length ? `<label class="field">Visual beats</label><ul class="plain">${r.visuals.map(v => `<li>${esc(v)}</li>`).join("")}</ul>` : ""}
+      ${r.notes ? `<p class="muted small">Notes: ${esc(r.notes)}</p>` : ""}`,
+  Review: r => !r.review ? '<p class="label">Review</p><p class="empty">A fresh reviewer checks the script against its pages: unsupported claims, missing ideas, dropped conditions. Not run yet.</p>'
+    : `<p class="label">Review · round ${r.review_round ?? "?"} · ${esc(r.review.verdict)}</p>
+      ${(r.review.issues || []).length ? `<ul class="plain">${r.review.issues.map(i => `<li>${i.phrase ? `<b>line ${i.phrase}</b> · ` : ""}${esc(i.problem)}${i.fix ? `<br><span class="muted">→ ${esc(i.fix)}</span>` : ""}</li>`).join("")}</ul>` : '<p class="empty">No issues.</p>'}
+      ${r.notes ? `<p class="muted small">After the review: ${esc(r.notes)}</p>` : ""}
+      <p class="muted small">At most two rounds, then the script goes forward with any open notes, as in document-reels.</p>`,
+  Voice: r => !r.narration ? '<p class="label">Voice</p><p class="empty">One continuous narration take is recorded after the plan is approved. Every later step is timed to it.</p>'
+    : `<p class="label">Voice · ${esc(r.stages[2].detail)}</p><audio controls preload="metadata" src="/media/${r.narration}">${r.captions ? `<track kind="captions" default src="/media/${r.captions}">` : ""}</audio>
+      <div class="live"></div><ol class="lines">${r.phrases.map(p => `<li>${esc(p)}</li>`).join("")}</ol>`,
+  Scenes: r => !r.scene_plan ? '<p class="label">Scenes</p><p class="empty">The reel is split into shots on the narration\'s measured cues, each with visual beats that land on spoken words.</p>'
+    : `<p class="label">Scenes · ${(r.scene_plan.scenes || []).length}</p>${r.scene_plan.visual_thread ? `<p class="muted small">Visual thread: ${esc(r.scene_plan.visual_thread)}</p>` : ""}
+      <table class="t"><tr><th>#</th><th>Shot</th><th>From line</th><th>Beats</th><th>What the last frame proves</th></tr>
+      ${(r.scene_plan.scenes || []).map((s, i) => `<tr><td>${i + 1}</td><td><b>${esc(s.title)}</b><br><span class="muted">${esc(s.treatment || "")} · ${esc(s.renderer || "")}</span></td><td>${s.first_cue ?? ""}</td><td>${(s.beats || []).map(b => esc(b.action)).join("<br>")}</td><td>${esc(s.visible_result || "")}</td></tr>`).join("")}</table>`,
+  Shots: r => !r.scenes.length ? '<p class="label">Shots</p><p class="empty">Each shot gets one still first, checked against the look by a fresh reviewer, then motion and a motion review.</p>'
+    : `<p class="label">Shots · ${esc(r.stages[4].detail)}</p><div class="stills">${r.scenes.map(s => {
+        const img = s.stills[s.stills.length - 1] || s.sheets[0];
+        return `<figure class="${s.verdict === "pass" ? "pass" : s.verdict || s.still === "fix" ? "fix" : ""}">${img ? `<img src="/media/${img}" loading="lazy" data-zoom="/media/${img}">` : '<div style="aspect-ratio:9/16;background:var(--card);border-radius:8px"></div>'}
+          <figcaption>${esc(s.name)} · still ${esc(s.still || "–")} · motion ${esc(s.motion || "–")}${s.preview ? ` · <a href="#" data-zoomvideo="/media/reels/${r.id}/${s.name}/preview.mp4">play</a>` : ""}</figcaption></figure>`;
+      }).join("")}</div>`,
+  Edit: r => !r.master ? '<p class="label">Edit</p><p class="empty">The master edit cuts the approved shots on the narration clock, with captions and overlays.</p>'
+    : `<p class="label">Master edit preview</p><video class="reel-video" controls preload="metadata" src="/media/${r.master}"></video>`,
+  Final: r => {
+    if (!r.final) return '<p class="label">Final</p><p class="empty">720×1280, 30 fps, narrated and captioned. It appears here once assembled and checked.</p>';
+    const v = r.verify || {}, open = r.review_notes?.remaining || [];
+    return `<p class="label">Final reel ${r.approved ? '· <span class="pill ok">approved</span>' : ""}</p><div class="final">
+      <video class="reel-video" controls preload="metadata" src="/media/${r.final}?v=${r.updated}">${r.captions ? `<track kind="captions" srclang="en" label="Captions" default src="/media/${r.captions}">` : ""}</video>
+      <div><div class="kv">${v.video_seconds ? `<span>${v.width}×${v.height}</span><span>${v.fps} fps</span><span>${v.video_seconds.toFixed(1)} s</span><span>${v.phrase_cues} captions</span><span class="pill ok">checked</span>` : "<span>not checked yet</span>"}</div>
+        ${open.length ? `<p class="small">Reviewer left open: ${open.map(esc).join("; ")}</p>` : ""}
+        <button class="btn small add">Comment at this moment (C)</button><ul class="comments"></ul>
+        <label class="field">Overall note</label><textarea class="overall" rows="2"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn small changes">Ask for changes</button><button class="btn primary small ok">Approve reel</button><span class="saved"></span></div></div></div>`;
+  },
 };
-$("#look-notes-save").onclick = async () => { await post("/api/look", {feedback: {notes: $("#look-notes").value.trim(), at: new Date().toISOString()}}); flash("#look-saved2", "Notes saved."); };
-$("#look-approve").onclick = async () => {
-  await post("/api/look", {feedback: {notes: $("#look-notes").value.trim(), approved: true, at: new Date().toISOString()}});
-  await post("/api/approve/look"); flash("#look-saved2", "Look approved."); load();
-};
-
-// ---------------------------------------------------------------- reels
-function renderReels() {
-  if (!data.reels.length) { $("#reel-list").innerHTML = '<div class="empty">No reels yet.</div>'; return; }
-  $("#reel-list").innerHTML = data.reels.map(r => {
-    const approved = data.state.reels?.[r.id]?.approved;
-    const v = r.verify || {}, notes = r.review_notes?.remaining || [];
-    return `<div class="card" data-id="${r.id}"><h3>${esc(r.id)} · ${esc(r.title)}
-      ${approved ? '<span class="tag ok">approved</span>' : r.final ? '<span class="tag warn">waiting for you</span>' : '<span class="tag">in progress</span>'}</h3>
-      ${r.final ? `<div class="reel">
-        <video controls preload="metadata" src="/media/reels/${r.id}/final.mp4?v=${r.updated}">
-          ${r.captions ? `<track kind="captions" srclang="en" label="Captions" default src="/media/reels/${r.id}/narration/captions.vtt">` : ""}</video>
-        <div>
-          <p class="meta">${v.video_seconds ? `${v.width}×${v.height} · ${v.fps} fps · ${v.video_seconds.toFixed(2)} s · ${v.phrase_cues} caption cues · checked` : "not verified yet"}</p>
-          ${notes.length ? `<p class="meta">Reviewer left open: ${notes.map(esc).join("; ")}</p>` : ""}
-          <div class="row"><button class="ghost add">Comment at current time (C)</button></div>
-          <ul class="comments"></ul>
-          <label class="small">Overall note</label><textarea class="overall" rows="2"></textarea>
-          <div class="row" style="margin-top:10px"><button class="ghost changes">Save: needs changes</button><button class="act ok">Approve reel</button><span class="saved"></span></div>
-        </div></div>` : '<p class="meta">The final MP4 appears here once the agent has assembled and checked it.</p>'}</div>`;
-  }).join("");
-  document.querySelectorAll("#reel-list .card").forEach(card => {
-    const reel = data.reels.find(r => r.id === card.dataset.id);
-    if (!reel.final) return;
-    const video = card.querySelector("video"), list = card.querySelector(".comments");
-    const fb = {comments: [], ...(reel.feedback || {})};
-    card.querySelector(".overall").value = fb.overall || "";
+const WIRE = {
+  Script: (panel, r) => {
+    if (!r.editable) return;
+    const ta = panel.querySelector(".phrases"), count = panel.querySelector(".count");
+    const upd = () => { const w = ta.value.split(/\s+/).filter(Boolean).length; count.textContent = `· ${ta.value.split("\n").filter(s => s.trim()).length} lines · ${w} words ≈ ${(w * .4).toFixed(0)} s (target ${r.target ? r.target.join("–") : "?"} s)`; };
+    upd(); panel.querySelectorAll("textarea, input").forEach(el => el.oninput = el.onchange = () => { ui.dirty.add(r.id); upd(); });
+    panel.querySelector(".save").onclick = async () => { await savePlan(); };
+  },
+  Voice: panel => {
+    const a = panel.querySelector("audio"), live = panel.querySelector(".live"), lis = panel.querySelectorAll("ol.lines li");
+    if (!a || !a.textTracks.length) return; const tr = a.textTracks[0]; tr.mode = "hidden";
+    tr.oncuechange = () => { const c = tr.activeCues[0]; live.textContent = c ? c.text : ""; const i = c ? [...tr.cues].indexOf(c) : -1; lis.forEach((li, k) => li.classList.toggle("on", k === i)); };
+  },
+  Shots: panel => {
+    panel.querySelectorAll("[data-zoom]").forEach(i => i.onclick = () => zoom(`<img src="${i.dataset.zoom}">`));
+    panel.querySelectorAll("[data-zoomvideo]").forEach(a => a.onclick = e => { e.preventDefault(); zoom(`<video src="${a.dataset.zoomvideo}" controls autoplay></video>`); });
+  },
+  Final: (panel, r) => {
+    const video = panel.querySelector("video"); if (!video) return;
+    const list = panel.querySelector(".comments"), fb = {comments: [], ...(r.feedback || {})};
+    panel.querySelector(".overall").value = fb.overall || "";
     const draw = () => { list.innerHTML = fb.comments.map((c, i) => `<li><span class="t" data-t="${c.t}">${fmt(c.t)}</span>${esc(c.text)} <button data-i="${i}">✕</button></li>`).join("");
       list.querySelectorAll(".t").forEach(t => t.onclick = () => { video.currentTime = +t.dataset.t; });
-      list.querySelectorAll("button").forEach(b => b.onclick = () => { fb.comments.splice(+b.dataset.i, 1); draw(); }); };
-    const add = () => { video.pause(); const text = prompt(`Comment at ${fmt(video.currentTime)}`); if (text) { fb.comments.push({t: +video.currentTime.toFixed(2), frame: Math.round(video.currentTime * 30), text}); fb.comments.sort((a, b) => a.t - b.t); draw(); } };
-    card.querySelector(".add").onclick = add;
-    video.addEventListener("keydown", e => { if (e.key === "c" || e.key === "C") add(); });
-    card.addEventListener("keydown", e => { if ((e.key === "c" || e.key === "C") && e.target.tagName !== "TEXTAREA") add(); });
-    card.tabIndex = -1; draw();
-    const save = async verdict => { fb.overall = card.querySelector(".overall").value.trim(); fb.verdict = verdict; fb.at = new Date().toISOString();
-      await post(`/api/reel/${reel.id}`, fb); if (verdict === "approved") await post(`/api/approve/${encodeURIComponent("reel:" + reel.id)}`);
-      card.querySelector(".saved").textContent = verdict === "approved" ? "Approved." : "Saved. Tell the agent in chat."; setTimeout(load, 900); };
-    card.querySelector(".changes").onclick = () => save("changes");
-    card.querySelector(".ok").onclick = () => save("approved");
-  });
-}
+      list.querySelectorAll("button").forEach(b => b.onclick = () => { fb.comments.splice(+b.dataset.i, 1); ui.dirty.add(r.id); draw(); }); };
+    const add = () => { video.pause(); const text = prompt(`Comment at ${fmt(video.currentTime)}`); if (text) { fb.comments.push({t: +video.currentTime.toFixed(2), frame: Math.round(video.currentTime * 30), text}); fb.comments.sort((a, b) => a.t - b.t); ui.dirty.add(r.id); draw(); } };
+    panel.querySelector(".add").onclick = add;
+    panel.addEventListener("keydown", e => { if ((e.key === "c" || e.key === "C") && e.target.tagName !== "TEXTAREA") add(); });
+    panel.querySelector(".overall").oninput = () => ui.dirty.add(r.id);
+    draw();
+    const save = async verdict => { fb.overall = panel.querySelector(".overall").value.trim(); fb.verdict = verdict; fb.at = new Date().toISOString();
+      await post(`/api/reel/${r.id}`, fb); if (verdict === "approved") await post(`/api/approve/${encodeURIComponent("reel:" + r.id)}`);
+      ui.dirty.delete(r.id); flash(panel.querySelector(".saved"), verdict === "approved" ? "Approved." : "Saved. Tell the agent in chat."); setTimeout(() => refresh(true), 700); };
+    panel.querySelector(".changes").onclick = () => save("changes");
+    panel.querySelector(".ok").onclick = () => save("approved");
+  },
+};
+function zoom(html) { $("#lightbox").innerHTML = html; $("#lightbox").classList.add("on"); }
+$("#lightbox").onclick = e => { if (e.target === $("#lightbox")) { $("#lightbox").classList.remove("on"); $("#lightbox").innerHTML = ""; } };
 
-// ---------------------------------------------------------------- overview (read-only: it never writes)
-let ov = null, ovSel = null, ovOpen = {}, ovSig = "", ovPage = null;
-const ago = t => { const s = Date.now() / 1000 - t; return s < 60 ? `${s | 0}s ago` : s < 3600 ? `${s / 60 | 0}m ago` : s < 86400 ? `${s / 3600 | 0}h ago` : `${s / 86400 | 0}d ago`; };
-const pages = p => p ? (p[0] === p[1] ? `p.${p[0] + 1}` : `p.${p[0] + 1}–${p[1] + 1}`) : "";
-function reelDone(r) { return r.stages.filter(s => s.status === "done").length; }
-async function loadOverview() {
-  try { ov = await fetch("/api/overview").then(r => r.json()); } catch (e) { return; }
-  if (!ovSel) { const cur = ov.chapters.find(c => c.current); const r = cur?.reels.find(r => !r.approved) || cur?.reels[0]; ovSel = r ? r.id : null; }
-  ov.chapters.forEach(c => { if (ovOpen[c.id] === undefined) ovOpen[c.id] = c.current; });
-  renderTree(); renderFeed();
-  const sig = JSON.stringify(findReel(ovSel)) + (ovSel ? "" : JSON.stringify(ov.chapters.map(c => [c.id, c.reels.length])));
-  if (sig !== ovSig) { ovSig = sig; renderDetail(); }
-  if (ov.pdf && ovPage === null) goPage(ov.chapters.find(c => c.current)?.page_index ?? 0);
-  $("#overview").classList.toggle("nopdf", !ov.pdf || $("#overview").dataset.hide === "1");
-}
-function findReel(id) { for (const c of ov?.chapters || []) for (const r of c.reels) if (r.id === id) return r; return null; }
-function goPage(i) { if (!ov?.pdf || i === null || i === undefined) return; ovPage = i; $("#ov-frame").src = `/media/${ov.pdf}?p=${i}#page=${i + 1}`; $("#ov-pdf-label").textContent = `Book PDF · page ${i + 1}`; }
-$("#ov-pdf-hide").onclick = () => { $("#overview").dataset.hide = "1"; $("#overview").classList.add("nopdf"); };
-function renderTree() {
-  const done = ov.chapters.filter(c => c.reels.length && c.reels.every(r => r.approved)).length;
-  const head = `<div class="ov-book"><h2>${esc(ov.book || ov.name)}</h2>
-    <p class="meta">${ov.chapters.length} chapters · ${esc(ov.method)} · ${done} finished<br>
-    plan ${ov.gates.plan ? "✓ approved" : "open"} · look ${ov.look.locked ? "✓ " + esc(ov.look.name) : ov.look.choice.id ? "picked: " + esc(ov.look.choice.id) : "not chosen"}
-    ${ov.pdf ? "" : " · no PDF copy"}</p></div>`;
-  const rows = ov.chapters.map(c => {
-    const approved = c.reels.filter(r => r.approved).length;
-    const planned = c.batches.filter(b => b.laid_out).length;
-    const status = c.reels.length && approved === c.reels.length && planned === c.batches.length ? '<span class="tag ok">done</span>'
-      : c.current ? '<span class="tag warn">current</span>' : c.reels.length ? '<span class="tag">planned</span>' : '<span class="meta">not started</span>';
-    const body = !ovOpen[c.id] ? "" : c.batches.length ? c.batches.map(b => `<div class="ov-batch">
-        <div class="meta">Batch ${b.number}/${c.batches.length} · ${b.laid_out ? "laid out" : b.working ? "timing written" : "not planned yet"}</div>
-        ${b.topics.map(t => `<div class="meta">${t.id} · blocks ${t.blocks[0]}–${t.blocks[1]} · ${pages(t.pages)} · ${t.words} words${t.seconds ? ` · working ${t.seconds.toFixed(0)} s` : ""}</div>`).join("")}
-        ${c.reels.filter(r => r.batch === b.number).map(r => `<div class="ov-reel ${r.id === ovSel ? "on" : ""}" data-id="${r.id}" title="${esc(r.title)}">
-          <div class="dots">${r.stages.map(s => `<i class="dot ${s.status}" title="${esc(s.name)}: ${s.status}"></i>`).join("")}</div>
-          <span class="t">${esc(r.title)}</span>${r.include ? "" : '<span class="tag">skipped</span>'}</div>`).join("")}</div>`).join("")
-      : '<p class="meta" style="margin:4px 0 0 10px">Not started. The agent asks before starting the next chapter.</p>';
-    return `<div class="ov-ch ${c.current ? "cur" : ""}"><div class="row" data-ch="${c.id}"><span class="meta">${ovOpen[c.id] ? "▾" : "▸"}</span>
-      <span class="t">${esc(c.title)}</span>${c.reels.length ? `<span class="meta">${approved}/${c.reels.length}</span>` : ""}${status}
-      <button class="pg" data-p="${c.page_index}">p.${(c.page_index ?? 0) + 1}</button></div>${body}</div>`;
-  }).join("");
-  $("#ov-tree").innerHTML = head + rows;
-  $("#ov-tree").querySelectorAll("[data-ch]").forEach(row => row.onclick = e => { if (e.target.closest(".pg")) return; ovOpen[row.dataset.ch] = !ovOpen[row.dataset.ch]; renderTree(); });
-  $("#ov-tree").querySelectorAll(".pg").forEach(b => b.onclick = () => goPage(+b.dataset.p));
-  $("#ov-tree").querySelectorAll(".ov-reel").forEach(el => el.onclick = () => { ovSel = el.dataset.id; ovSig = ""; renderTree(); renderDetail(); const r = findReel(ovSel); if (r?.pages) goPage(r.pages[0]); });
-}
-function renderDetail() {
-  const r = findReel(ovSel);
-  if (!r) {
-    $("#ov-detail").innerHTML = `<div class="card"><h3>Nothing planned yet</h3><p class="meta">When the agent plans a chapter, its batches and reels appear on the left, and each reel's progress shows here.</p></div>`;
-    return;
+// ------------------------------------------------------------------ plan gate
+function collectPlan() {
+  const plan = structuredClone(P.plan);
+  for (const card of document.querySelectorAll("details.reel")) {
+    const r = plan.reels.find(x => x.id === card.dataset.id), panel = card.querySelector(".stage-panel");
+    if (!r || !panel.querySelector(".phrases")) continue;
+    r.include = panel.querySelector(".inc").checked;
+    r.script = {...(r.script || {}), phrases: panel.querySelector(".phrases").value.split("\n").map(s => s.trim()).filter(Boolean)};
+    r.visuals = panel.querySelector(".visuals").value.split("\n").map(s => s.trim()).filter(Boolean);
+    r.notes = panel.querySelector(".notes").value.trim();
   }
-  const st = Object.fromEntries(r.stages.map(s => [s.name, s]));
-  const review = r.review ? `<p class="meta">Script review, round ${r.review_round ?? "?"}: <b>${esc(r.review.verdict)}</b>${r.notes ? " · see notes above for what happened next" : ""}</p>${(r.review.issues || []).length ? `<ul class="ov-phrases">${r.review.issues.map(i => `<li>${i.phrase ? `phrase ${i.phrase}: ` : ""}${esc(i.problem)}${i.fix ? ` <span class="meta">→ ${esc(i.fix)}</span>` : ""}</li>`).join("")}</ul>` : ""}` : '<p class="meta">Not reviewed yet.</p>';
-  const scenes = r.scenes.length ? `<table class="ov"><tr><th>Shot</th><th>Still</th><th>Motion</th><th>Frames</th></tr>${r.scenes.map(s => `<tr><td>${s.name}${s.preview ? ` · <a href="/media/reels/${r.id}/${s.name}/preview.mp4" target="_blank">preview</a>` : ""}</td>
-      <td>${esc(s.still || "–")}</td><td>${esc(s.motion || "–")}</td><td><div class="ov-thumbs">${[...s.stills, ...s.sheets].slice(0, 4).map(i => `<a href="/media/${i}" target="_blank"><img loading="lazy" src="/media/${i}"></a>`).join("")}</div></td></tr>`).join("")}</table>`
-    : '<p class="meta">No shots yet. They appear after the scene plan.</p>';
-  const v = r.verify || {};
-  $("#ov-detail").innerHTML = `<div class="card">
-    <h3>${esc(r.title)} ${r.approved ? '<span class="tag ok">approved</span>' : ""}</h3>
-    <p class="meta">${esc(r.id)} · batch ${r.batch ?? "–"} · ${r.kind} · blocks ${r.blocks ? r.blocks.join("–") : "–"} · <button class="pg" data-p="${r.pages ? r.pages[0] : ""}">${pages(r.pages)}</button> · target ${r.target ? r.target.join("–") : "–"} s</p>
-    <p class="meta">${esc(r.objective)}</p>
-    <div class="strip">${r.stages.map((s, i) => `<div class="stage ${s.status}"><b>${i + 1} · ${esc(s.name)}</b><span>${esc(s.detail || s.status)}</span></div>`).join("")}</div>
-    ${r.why ? `<p class="meta">Layout: ${esc(r.why)}</p>` : ""}${r.notes ? `<p class="meta">Notes: ${esc(r.notes)}</p>` : ""}
-  </div>
-  <div class="card"><h3>Script <span class="meta">${esc(st.script.detail)}</span></h3>
-    ${r.phrases.length ? `<ol class="ov-phrases">${r.phrases.map(p => `<li>${esc(p)}</li>`).join("")}</ol>` : '<p class="meta">Not drafted yet.</p>'}
-    ${r.visuals.length ? `<label class="small">Visual beats</label><ul class="ov-phrases">${r.visuals.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
-    <label class="small">Review</label>${review}</div>
-  <div class="card"><h3>Narration <span class="meta">${esc(st.voice.detail || "not recorded yet")}</span></h3>
-    ${r.narration ? `<audio controls preload="none" style="width:100%" src="/media/${r.narration}"></audio>${r.captions ? ` <a class="meta" href="/media/${r.captions}" target="_blank">captions.vtt</a>` : ""}` : '<p class="meta">Recorded after the plan and the look are approved.</p>'}</div>
-  <div class="card"><h3>Shots <span class="meta">${esc(st.shots.detail || "")}</span></h3>${scenes}</div>
-  <div class="card"><h3>Final reel <span class="meta">${esc(st.final.detail || "")}</span></h3>
-    ${r.final ? `<div class="reel"><video controls preload="metadata" src="/media/${r.final}?v=${r.updated}">${r.captions ? `<track kind="captions" srclang="en" label="Captions" default src="/media/${r.captions}">` : ""}</video>
-      <p class="meta">${v.video_seconds ? `${v.width}×${v.height} · ${v.fps} fps · ${v.video_seconds.toFixed(2)} s · ${v.phrase_cues} caption cues` : "not verified yet"}<br>Comment and approve it in the Reels tab.</p></div>` : '<p class="meta">Not assembled yet.</p>'}</div>`;
-  $("#ov-detail").querySelectorAll(".pg").forEach(b => b.onclick = () => b.dataset.p !== "" && goPage(+b.dataset.p));
+  return plan;
 }
-function renderFeed() {
-  const ev = ov.events.slice(0, 10).map(e => `<div>${esc(e.t || "")} · <b>desk</b> ${esc(e.type)} ${esc(e.gate || e.file || "")}</div>`).join("");
-  $("#ov-feed").innerHTML = ov.activity.map(a => `<div><span style="display:inline-block;width:64px">${ago(a.t)}</span><b>${esc(a.path)}</b></div>`).join("") + (ev ? `<div style="margin-top:8px">Desk events</div>${ev}` : "");
+async function savePlan() {
+  await post("/api/plan", collectPlan());
+  [...ui.dirty].forEach(id => { if (P.plan.reels?.some(r => r.id === id)) ui.dirty.delete(id); });
+  await refresh(true); $("#tree-sub").innerHTML = '<span class="pill ok">saved · tell the agent in chat, or approve the plan above</span>';
 }
-setInterval(() => { if ($("#overview").classList.contains("on") && !document.hidden) loadOverview(); }, 4000);
+async function approvePlan() {
+  if (!confirm("Approve these scripts? The agent will narrate them as they are.")) return;
+  await post("/api/plan", collectPlan()); await post("/api/approve/plan"); ui.dirty.clear(); await refresh(true);
+}
 
-const _show = show;
-show = tab => { _show(tab); document.querySelector("main").classList.toggle("wide", tab === "overview"); if (tab === "overview") loadOverview(); };
-addEventListener("hashchange", () => show((location.hash || "#overview").slice(1)));
-show((location.hash || "#overview").slice(1));
-load();
+// ------------------------------------------------------------------ style sheet
+function openSheet() { pick = P.style.id || P.choice.id || null; $("#sheet").classList.add("on"); renderLooks(); renderProofs(); }
+$("#sheet-close").onclick = () => $("#sheet").classList.remove("on");
+$("#style-chip").onclick = openSheet;
+function renderLooks() {
+  $("#steps").innerHTML = `<span class="done">1 · PDF read: ${O.chapters.length} chapters</span><span class="${styleChosen() ? "done" : "now"}">2 · Visual style${styleChosen() ? ": " + esc(P.style.name) : ""}</span><span class="${O.chapters.some(c => c.reels.length) ? "done" : ""}">3 · Chapter 1 planned</span>`;
+  const fams = [["all", "All"], ["reels", "Reels"], ["vox", "Vox collage"], ["anidoodle", "Anidoodle media"], ["manim", "Manim proof"], ["custom", "Custom"]];
+  const counts = f => f === "all" ? Object.keys(P.looks).length : Object.values(P.looks).filter(l => l.family === f).length;
+  $("#filters").innerHTML = fams.map(([f, n]) => `<button class="${f === family ? "on" : ""}" data-f="${f}">${n}${f !== "custom" ? ` · ${counts(f)}` : ""}</button>`).join("");
+  $("#filters").querySelectorAll("button").forEach(b => b.onclick = () => { family = b.dataset.f; renderLooks(); });
+  const list = Object.values(P.looks).filter(l => family === "all" || l.family === family);
+  $("#looks").innerHTML = (family === "custom" ? "" : list.map(l => `<div class="look ${l.id === pick ? "on" : ""}" data-id="${l.id}" title="${esc(l.direction)}">
+      <div class="art">${l.reference ? `<img loading="lazy" src="${l.reference}" ${l.clip ? `data-clip="${l.clip}"` : ""}>` : ""}<span class="tick">✓</span>${l.clip ? '<span class="motion">▶ motion</span>' : ""}</div>
+      <div class="cap"><b>${esc(l.name)}</b>${esc(l.summary || l.family)}</div></div>`).join(""))
+    + (family === "all" || family === "custom" ? `<div class="look custom ${pick === "custom" ? "on" : ""}" data-id="custom"><div class="art">Custom look<span class="tick">✓</span></div><div class="cap"><b>Custom</b>describe it in words</div></div>` : "");
+  $("#looks").querySelectorAll(".look").forEach(card => {
+    card.onclick = () => { pick = card.dataset.id; renderLooks(); };
+    const img = card.querySelector("img[data-clip]");
+    if (img) { let v; card.onmouseenter = () => { v = Object.assign(document.createElement("video"), {src: img.dataset.clip, muted: true, loop: true, autoplay: true, playsInline: true}); img.style.display = "none"; img.after(v); };
+      card.onmouseleave = () => { v?.remove(); img.style.display = ""; }; }
+  });
+  $("#custom-box").style.display = pick === "custom" ? "" : "none";
+  if (pick === "custom" && !$("#custom").value) $("#custom").value = P.choice.custom || "";
+  const name = pick === "custom" ? "Custom" : lookOf(pick)?.name;
+  $("#pick-label").textContent = name ? `Selected: ${name}${P.style.id && pick === P.style.id ? " (locked for this book)" : ""}` : "No style picked yet.";
+  $("#look-save").disabled = !pick || (P.style.id && pick === P.style.id);
+}
+$("#look-save").onclick = async () => {
+  const choice = pick === "custom" ? {id: "custom", custom: $("#custom").value.trim()} : {id: pick};
+  if (pick === "custom" && !choice.custom) return flash($("#look-saved"), "Describe the look first.");
+  await post("/api/look", {choice}); flash($("#look-saved"), "Saved. Tell the agent in chat to lock it."); await refresh(true); renderLooks();
+};
+function renderProofs() {
+  const show = P.proofs.length > 0; $("#proof-box").style.display = show ? "" : "none"; if (!show) return;
+  const html = P.proofs.map(p => `<img src="/media/${p}" data-zoom="/media/${p}">`).join("");
+  if ($("#proofs").dataset.sig !== html) { $("#proofs").innerHTML = html; $("#proofs").dataset.sig = html; $("#proofs").querySelectorAll("img").forEach(i => i.onclick = () => zoom(`<img src="${i.dataset.zoom}">`)); }
+  if (document.activeElement !== $("#look-notes")) $("#look-notes").value = P.look_feedback.notes || "";
+  $("#look-approve").disabled = !!P.state.gates?.look; $("#look-approve").textContent = P.state.gates?.look ? "Look approved" : "Approve this look";
+}
+$("#look-notes-save").onclick = async () => { await post("/api/look", {feedback: {notes: $("#look-notes").value.trim(), at: new Date().toISOString()}}); flash($("#look-saved2"), "Notes saved. Tell the agent in chat."); };
+$("#look-approve").onclick = async () => {
+  await post("/api/look", {feedback: {notes: $("#look-notes").value.trim(), approved: true, at: new Date().toISOString()}});
+  await post("/api/approve/look"); flash($("#look-saved2"), "Look approved."); refresh(true);
+};
+
+// ------------------------------------------------------------------ start
+addEventListener("keydown", e => { if (e.key === "Escape") { $("#sheet").classList.remove("on"); $("#lightbox").classList.remove("on"); } });
+(async () => {
+  await refresh(true);
+  const h = location.hash.slice(1);
+  if (h === "style" || h === "look" || (!styleChosen() && !P.choice.id && !h)) openSheet();
+  else if (h === "reels") { const r = reels().find(r => r.final && !r.approved) || reels().find(r => r.final); if (r) focusReel(r.id, "Final"); }
+  else if (h === "plan") { const r = reels().find(r => r.editable); if (r) focusReel(r.id, "Script"); }
+  setInterval(() => { if (!document.hidden) refresh(); }, 4000);
+})();
 </script>
 </body>
 </html>

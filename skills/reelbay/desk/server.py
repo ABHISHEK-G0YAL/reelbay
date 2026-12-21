@@ -4,11 +4,11 @@
 Usage:  python3 server.py <project-dir> [--port 4880]
 
 Bound to 127.0.0.1. It serves:
-  /                         the desk (Overview, Plan, Look and Reels tabs)
+  /                         the studio page (style grid, PDF, chapters and reel cards)
   /media/<path>             files inside the project (HTTP Range, so video seeks)
   /styles/<path>            the bundled look catalog (reference stills and clips)
   GET  /api/project         everything the desk shows, in one JSON
-  GET  /api/overview        read-only progress from the PDF to every reel's stages (the Overview tab)
+  GET  /api/overview        read-only progress from the PDF to every reel's stages (the chapters and reel cards)
   POST /api/plan            save plan.json (edited phrases, notes, include/skip)
   POST /api/look            save look/choice.json (the look the user picked) and look/feedback.json
   POST /api/reel/<id>       save reels/<id>/feedback.json (timestamped comments, verdict)
@@ -201,7 +201,8 @@ class Desk(BaseHTTPRequestHandler):
         scenes = []
         for scene in sorted(folder.glob("scene-*/"), key=lambda p: int(p.name.split("-")[1]) if p.name.split("-")[1].isdigit() else 0):
             rv = read(scene / "review.json", {})
-            stills = sorted(str(p.relative_to(root)) for p in (scene / "stills").glob("*.png"))
+            stills = sorted(str(p.relative_to(root)) for p in (scene / "stills").glob("still-*.png")) \
+                or sorted(str(p.relative_to(root)) for p in (scene / "stills").glob("*.png"))
             scenes.append({"name": scene.name, "timing": (scene / "timing.json").exists(),
                            "still": rv.get("still", {}).get("verdict"), "motion": rv.get("motion", {}).get("verdict"),
                            "verdict": rv.get("verdict"), "preview": (scene / "preview.mp4").exists(),
@@ -210,25 +211,24 @@ class Desk(BaseHTTPRequestHandler):
         verify = read(folder / "verify.json", {})
         approved = bool(state.get("reels", {}).get(rid, {}).get("approved"))
         shots_passed = sum(1 for s in scenes if s["verdict"] == "pass")
+        def status(done, started=False):
+            return "done" if done else "held" if started else "todo"
         stages = [
-            ("script", "done" if phrases else "todo", f"{len(phrases)} phrases, {words} words ≈ {words * 0.4:.0f}s" if phrases else ""),
-            ("review", ("done" if verdict.get("verdict") == "pass" else "notes") if verdict else "todo",
+            ("Script", status(bool(phrases)), f"{len(phrases)} lines · {words} words ≈ {words * 0.4:.0f} s" if phrases else ""),
+            ("Review", "done" if verdict and verdict.get("verdict") == "pass" else "notes" if verdict else "todo",
              (verdict or {}).get("verdict", "")),
-            ("plan ok", "done" if (folder / "script.json").exists() else "todo", ""),
-            ("voice", "done" if alignment else "todo",
-             f"{alignment['duration_seconds']:.1f}s, {len(alignment.get('phrases', []))} cues"
+            ("Voice", status(bool(alignment)),
+             f"{alignment['duration_seconds']:.1f} s · {len(alignment.get('phrases', []))} cues"
              if isinstance(alignment.get("duration_seconds"), (int, float)) else ""),
-            ("scenes", "done" if scene_plan else "todo", f"{len(scene_plan.get('scenes', []))} scenes" if scene_plan else ""),
-            ("shots", "done" if scenes and shots_passed == len(scenes) else "partial" if scenes else "todo",
-             f"{shots_passed}/{len(scenes)} passed" if scenes else ""),
-            ("master", "done" if (folder / "master" / "preview.mp4").exists() else "todo", ""),
-            ("final", "done" if final.exists() and verify else "partial" if final.exists() else "todo",
-             "verified" if verify else ""),
-            ("approved", "done" if approved else "todo", ""),
+            ("Scenes", status(bool(scene_plan)), f"{len(scene_plan.get('scenes', []))} scenes" if scene_plan else ""),
+            ("Shots", status(bool(scenes) and shots_passed == len(scenes), bool(scenes)),
+             f"{shots_passed} of {len(scenes)} passed" if scenes else ""),
+            ("Edit", status((folder / "master" / "preview.mp4").exists()), ""),
+            ("Final", status(final.exists() and bool(verify), final.exists()), "checked" if verify else ""),
         ]
         media = lambda p: str(p.relative_to(root)) if p.exists() else None
         return {"id": rid, "title": reel.get("title"), "batch": reel.get("batch"), "objective": reel.get("objective"),
-                "why": reel.get("why"), "kind": "merge" if reel.get("merge") else "split" if reel.get("split") else "keep",
+                "why": reel.get("why"), "topic_ids": reel.get("topic_ids", []), "kind": "merge" if reel.get("merge") else "split" if reel.get("split") else "keep",
                 "target": reel.get("target_seconds"), "include": reel.get("include", True), "notes": reel.get("notes", ""),
                 "blocks": [reel["source"][0].get("block_id"), reel["source"][-1].get("block_id")] if reel.get("source") else None,
                 "pages": [reel["source"][0]["page_index"], reel["source"][-1]["page_index"]] if reel.get("source") else None,
@@ -238,6 +238,10 @@ class Desk(BaseHTTPRequestHandler):
                 "narration": media(folder / "narration" / "narration.wav"),
                 "captions": media(folder / "narration" / "captions.vtt"), "scenes": scenes,
                 "final": media(final), "verify": verify, "approved": approved,
+                "scene_plan": scene_plan, "master": media(folder / "master" / "preview.mp4"),
+                "editable": not (folder / "script.json").exists() and not state.get("gates", {}).get("plan"),
+                "feedback": read(folder / "feedback.json", {}), "review_notes": read(folder / "review-notes.json", {}),
+                "poster": next((s["stills"][-1] for s in scenes if s["stills"]), None),
                 "updated": final.stat().st_mtime if final.exists() else None}
 
     def activity(self, limit: int = 40) -> list[dict]:
@@ -347,6 +351,8 @@ def main():
     if not root.is_dir():
         raise SystemExit(f"no project folder at {root}")
     Desk.root = root
+    ThreadingHTTPServer.request_queue_size = 128  # the style grid asks for ~60 images at once
+    ThreadingHTTPServer.daemon_threads = True
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Desk)
     print(f"reelbay desk: http://127.0.0.1:{args.port}/  (project {root})", flush=True)
     server.serve_forever()

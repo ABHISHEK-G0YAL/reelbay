@@ -36,7 +36,21 @@ argument-hint: "<book.pdf> [project-dir]"
    If no headings are found at all, run `reelkit pdftext <book.pdf> <project>/book-pages.json` and build
    `topics.json` yourself from headings you can see in the text (chapters with `id`, `number`, `title`,
    `page_index`, `source: [{page_index, text}]`, `children`). A scan with no text needs OCR first: tell the user.
-4. **Show the chapters and start with chapter 1.** reelbay always works **chapter by chapter**: the
+4. **Pick the visual style now, before any planning**, as document-reels asks for it with the PDF. Start the
+   desk in the background if it is not running and open `http://127.0.0.1:4880/` for the user:
+   ```bash
+   python3 "<reelbay>/desk/server.py" <project> --port 4880
+   ```
+   It opens on the style grid (every look with its reference still; hover plays the motion preview; a
+   collection filter; a Custom box). Say in one line: pick one look for the whole book, press "Use this
+   style", then tell me in chat. Or list them with `reelkit styles` and let the user name one. Never pick for
+   them. Then lock it:
+   ```bash
+   reelkit look <project> <id>          # or: reelkit look <project> --custom "<their words>" --ref a.png
+   ```
+   (Read `look/choice.json` for the id or the custom words.) The proof still in that look comes later, in
+   `reel-look`, once the first reel's hook exists.
+5. **Show the chapters and start with chapter 1.** reelbay always works **chapter by chapter**: the
    unit is the book's top-level chapter, never a topic or subtopic (those are only source text inside the
    chapter). Show the chapter list (number, title, first page, rough word count) in a short table. Do not ask
    which chapters to make. Ask one yes/no question (AskUserQuestion where available): "Start with chapter 1,

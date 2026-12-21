@@ -22,28 +22,32 @@ without the service, its queues or an OpenAI/Ollama model.
 
 | Step | Skill | What happens | Who decides |
 |---|---|---|---|
-| 01 | `book-setup` | Checks the toolchain, creates the project, reads the PDF's chapter tree bookmarks-first (`book_tree.py`, as document-reels) | — |
-| 02 | `reel-plan` | The document-reels planner, one chapter and one batch at a time: times a working narration per topic, keeps, merges or splits topics into 25–80 s reels by block range, writes grounded scripts (phrases = captions = cut points) with hook/change/result beats; reviewer checks them against the book | **You**, in the desk's Plan tab |
-| 03 | `reel-look` | You pick 1 of 55 looks (or Custom); the agent draws a proof still of your book's first hook beside the reference; reviewer checks it | **You**, in the Look tab |
+| 01 | `book-setup` | Checks the toolchain, creates the project, reads the PDF's chapter tree bookmarks-first (`book_tree.py`, as document-reels), then you pick the visual style (1 of 55 looks, or Custom) before anything is planned, as document-reels asks with the PDF | **You**, in the studio's style grid |
+| 02 | `reel-plan` | The document-reels planner, one chapter and one batch at a time: times a working narration per topic, keeps, merges or splits topics into 25–80 s reels by block range, writes grounded scripts (phrases = captions = cut points) with hook/change/result beats; reviewer checks them against the book | **You**, in each reel's Script step |
+| 03 | `reel-look` | The agent draws a proof still of your book's first hook in the chosen look, beside the reference; reviewer checks it | **You**, in the style sheet |
 | 04 | `reel-voice` | One Qwen3 take, whole-take tempo, forced alignment of every phrase and word | — |
 | 05 | `reel-scenes` | Shots on measured cues, a beat every 1.5–3 s on the words that name it; `reelkit timing` enforces it | — |
 | 06 | `reel-shots` | Per shot: still → compare → **reviewer** → choreography → animate → motion audit → **reviewer** (max two rounds each) | Reviewer |
-| 07 | `reel-assemble` | Master edit on the narration clock, final MP4 muxed and verified, **reviewer** on the whole reel | **You**, in the Reels tab (timestamped comments) |
+| 07 | `reel-assemble` | Master edit on the narration clock, final MP4 muxed and verified, **reviewer** on the whole reel | **You**, in each reel's Final step (timestamped comments) |
 
 Run the master skill and it picks the next step from `state.json`: `/reelbay:reelbay` in Claude Code, or ask
 "make reels from book.pdf with reelbay" / "continue my reels".
 
-The review desk (`python3 skills/reelbay/desk/server.py <project>`, http://127.0.0.1:4880) opens on
-**Overview**, a read-only tracker of everything done so far: the book PDF beside its chapter tree, each
-chapter's planning batches (topics, block ranges, pages, working-narration timings), and every reel's nine
-stages (script, review, plan ok, voice, scenes, shots, master, final, approved) with the evidence behind
-them: the script and the reviewer's issues, the narration with captions, each shot's verdicts and stills,
-the verified final video. Click a reel or a page tag to turn the PDF to its pages. An activity feed lists
-the files changed most recently and refreshes every few seconds. Overview starts and stops nothing; you
-steer the work in chat. The other three tabs are one per
-gate: edit script phrases and leave notes; pick a look from the gallery and judge the proof; play a reel
-with captions, press **C** to comment at a moment, approve or ask for changes. It writes files only; tell
-the agent "done" or "approved" in chat.
+The studio (`python3 skills/reelbay/desk/server.py <project>`, http://127.0.0.1:4880) is one local page
+laid out like the document-reels UI, with more in it:
+- **Style grid first**: every look with its reference still, a motion preview on hover, collection filters
+  and a Custom box. The proof still of your look appears in the same sheet later.
+- **Book on the left**: the PDF; every page tag in the tree turns it to that page.
+- **Chapters and reels on the right**: progress counts, a "Finished reels" shelf, each chapter with its
+  planning table (batches, topics, block ranges, pages, timed working narration, reels made from each) and
+  one card per reel. A card's stage arrows (Script, Review, Voice, Scenes, Shots, Edit, Final) each open
+  that stage: the editable script before you approve the plan, the reviewer's issues, the narration with a
+  caption that follows the audio, the scene table, shot stills with their verdicts, the master edit, and the
+  final video with comments at a moment (press **C**) and Approve.
+- **A "what needs you" bar** that names the one thing waiting for you, or says nothing does.
+
+It refreshes every few seconds while the agent works. It only writes your choices and approvals to files;
+it starts and stops nothing. Steer the work in chat and tell the agent "done" or "approved" there.
 
 ## Install
 

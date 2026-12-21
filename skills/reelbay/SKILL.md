@@ -27,13 +27,13 @@ motion, then the edit. Never try to make a finished reel in one pass.
 | Step | Skill | Human gate (state.json) | Desk tab |
 |------|-------|-------------------------|----------|
 | 00 | `reelbay-setup` (once per computer) | — | — |
-| 01 | `book-setup` | — | — |
-| 02 | `reel-plan` | `gates.plan` | Plan & scripts |
-| 03 | `reel-look` | `gates.look` | Look |
+| 01 | `book-setup` | — (the user picks the style) | Style grid |
+| 02 | `reel-plan` | `gates.plan` | Reel cards, Script step |
+| 03 | `reel-look` | `gates.look` | Style sheet (proof) |
 | 04 | `reel-voice` | — (lengths reported) | — |
 | 05 | `reel-scenes` | — (timing check must pass) | — |
 | 06 | `reel-shots` | — (reviewer verdicts) | — |
-| 07 | `reel-assemble` | `reels.<id>.approved` | Reels |
+| 07 | `reel-assemble` | `reels.<id>.approved` | Reel cards, Final step |
 
 Craft skills, read when a step says so: `craft-editorial`, `craft-look-proof`, `craft-liveliness`,
 `craft-hyperframes`, `craft-manim`, `craft-master`, `craft-styles`, `craft-vox`, `craft-anidoodle`.
@@ -64,13 +64,13 @@ Craft skills, read when a step says so: `craft-editorial`, `craft-look-proof`, `
 ## Gates (the user decides; you never approve for them)
 - Open the desk for a gate: start it in the background and open the page for the user.
   ```bash
-  python3 "${CLAUDE_SKILL_DIR}/desk/server.py" <project> --port 4880    # http://127.0.0.1:4880/#overview | #plan | #look | #reels
+  python3 "${CLAUDE_SKILL_DIR}/desk/server.py" <project> --port 4880    # http://127.0.0.1:4880/  (#style | #plan | #reels jump there)
   ```
   The desk only writes files (`plan.json`, `look/choice.json`, `look/feedback.json`,
   `reels/<id>/feedback.json`, `state.json`). It cannot wake you: the user says "done" or "approved" in chat.
-  Its Overview tab is a read-only tracker of the whole run (PDF, chapters, batches, every reel's stages and
-  evidence, recent activity); point the user to it when they ask where things stand. It never starts or stops
-  work: all control stays in chat.
+  The same page tracks the whole run (PDF, chapters, batches, every reel's stages and evidence, recent
+  activity); point the user to it when they ask where things stand. It never starts or stops work: all
+  control stays in chat.
 - Approval in chat counts too: record it with `reelkit approve <project> plan|look|reel:<id>`, and only
   after the user has said so in their own words.
 - A gate is per decision. Approving the plan does not approve the look; approving one reel does not approve

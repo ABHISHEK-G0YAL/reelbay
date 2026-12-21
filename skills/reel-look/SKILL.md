@@ -1,6 +1,6 @@
 ---
 name: reel-look
-description: Step 03 of reelbay and human gate 2. The user picks one of 55 looks (Reels, Vox editorial collage, Anidoodle media, Manim proof) or a Custom look; the agent draws a proof still of the book's own first hook in that look, compares it with the reference, has a fresh reviewer check it, and the user approves the look in the desk. Use after the plan is approved, or when the user wants a different look.
+description: Step 03 of reelbay and human gate 2. The look was picked at setup (one of 55 looks or a Custom look; if not, the user picks it here); the agent draws a proof still of the book's own first hook in that look, compares it with the reference, has a fresh reviewer check it, and the user approves the look in the desk. Use after the plan is approved, or when the user wants a different look.
 argument-hint: "[project-dir]"
 ---
 
@@ -14,7 +14,8 @@ argument-hint: "[project-dir]"
 The look is fixed for the whole book: every shot, the master edit and every reel. Prove it on one still
 before anything moves.
 
-1. **Offer the looks.** Open the desk at `http://127.0.0.1:4880/#look` (start it if needed): 55 cards with
+1. **The look is usually picked already**, at setup (`style.json` exists): skip to step 3. If not, offer
+   the looks. Open the desk at `http://127.0.0.1:4880/#style` (start it if needed): 55 cards with
    reference stills (hover plays the motion preview where there is one) and a Custom field. Or list them in
    chat with `reelkit styles`. The user picks; read `look/choice.json` or their chat answer. Never choose
    for them. For Custom, ask for the written direction and up to two reference stills (their own images).
@@ -36,7 +37,7 @@ before anything moves.
 4. **Fresh review**, mode `still` on `look/proof-1` (writes `look/review.json`); at most two rounds.
    Optionally make a second proof (`proof-2`) of a different kind of shot, e.g. a diagram, if the book
    needs both.
-5. **Gate 2.** Point the user to the desk's Look tab (proof stills appear there) and say in one or two lines
+5. **Gate 2.** Point the user to the desk's Style panel (proof stills appear there) and say in one or two lines
    how the look is applied (palette, marks, type, staging) and anything the reviewer left open. If they leave
    notes (`look/feedback.json`), revise the proof and show it again. If they pick another look, start over
    at 2. When they approve (desk sets `gates.look`; or `reelkit approve <project> look` after they say so
