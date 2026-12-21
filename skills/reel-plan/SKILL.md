@@ -93,10 +93,11 @@ reelkit scriptcheck <project>    # the service's draft checks; fix until every r
 ## 5. Fresh review of the scripts (two rounds, then accept with notes)
 Ask the reviewer (`reel-reviewer` in Claude Code; elsewhere a fresh subagent briefed with
 `<reelbay>/reference/reviewer.md`) for mode `script`, round 1, naming the batch's reel ids. Its brief is the
-service's: unsupported claims, missing essential source ideas, omitted conditions that change a claim's
-meaning, closeness to the book's wording, length. Fix every material issue; if any reel was `fix`, run
-round 2. What is still open after round 2 goes into that reel's `notes` (the service accepts the second draft
-with its review notes in the same way).
+service's quality review: up to three material issues per reel (unsupported claims, missing essential source
+ideas, omitted conditions that change a claim's meaning). Length and format are `reelkit scriptcheck`'s job. Fix every material issue; if any reel was `fix`, run
+round 2. After round 2 the drafts are accepted (forced acceptance, as in the service): what is still open
+goes into that reel's `notes`. If a round produces no review file (the reviewer stopped or failed), do not
+loop: accept the drafts with the last review's notes, and say in the reel's `notes` that the round did not run.
 
 ## 6. Gate 1: the user approves the batch
 Start the desk (`python3 <reelbay>/desk/server.py <project>`, in the background) and open

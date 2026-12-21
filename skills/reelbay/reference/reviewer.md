@@ -10,21 +10,19 @@ exists, and the craft skill files it lists under `craft_skills` that matter for 
 to the `reelbay` skill folder: `<skills>/craft-*/SKILL.md`).
 
 ## Mode `script` (before gate 1)
-Read `plan.json` and, for each reel you are given, its `source` blocks. The reel count, block ranges and
-`target_seconds` come from the ported document-reels planner (`reelkit layout`); judge the scripts, not the
-layout.
-Report up to three material issues per reel, each with a short correction in your own words:
-- a claim, number, mechanism, agent or outcome the source does not support;
-- an essential source idea that is missing;
-- a dropped condition or exception that changes a claim or a demonstration's outcome (for a comparison,
-  check setup and result on both sides);
-- a story told out of order, or a spoiler of later events;
-- length: about 150 words per minute must land inside `target_seconds`; phrases over 165 characters;
-- wording that tracks the book's sentences closely (a retelling must be original; names, the chapter's
-  own title phrase and single unavoidable terms are fine);
-- a reel that skips story beats or ideas in its assigned blocks (each reel covers its whole block range).
-Allow accurate paraphrase and omitted incidental detail. A visual beat cannot repair a missing spoken
-qualification. Write `review-script.json` in the project root:
+This is the document-reels narration review (`plan_topics.draft_narration`, review step), a quality check of
+the drafted script against its own blocks. Read `plan.json` and, for each reel you are given, its `source`
+blocks. The reel count, block ranges and `target_seconds` come from the ported planner (`reelkit layout`);
+judge the scripts, not the layout. Report **up to three material issues** per reel, each with a brief,
+actionable correction in your own words:
+- an unsupported claim (a fact, number, mechanism, agent or outcome the reel's blocks do not give);
+- a missing essential source idea or story beat from the reel's own blocks;
+- an omitted condition or exception that changes a claim's meaning or a demonstration's outcome (for an
+  essential comparison, check the setup and result on each side). A visual beat cannot repair a missing
+  spoken qualification.
+Allow accurate paraphrases and omissions of incidental details. Length and phrase format are checked by
+`reelkit scriptcheck`, not by you. Return `pass` with no issues when no material issue remains. Write
+`review-script.json` in the project root:
 `{"round": N, "reels": {"<id>": {"verdict": "pass|fix", "issues": [{"phrase": 3, "problem": "…", "fix": "…"}]}}}`.
 
 ## Mode `still` (one representative frame of a shot, or a look proof)
@@ -66,6 +64,8 @@ of an empty slot), caption clearance throughout, and the closing proof. Also run
 - `fix`: list at most five issues, most important first, each `{"where", "seen", "fix"}`.
 - Round 2: check the same samples again at the same frames, plus their neighbours, for regressions. If
   issues remain, still return `fix`; the author records them for the user. Do not ask for a third round.
+  As in document-reels, the second round ends in forced acceptance: whatever is open after it travels with
+  the work as notes, and the work moves on.
 
 Write (merge, do not drop other keys) `reels/<id>/scene-N/review.json` for `still` and `motion`
 (`{"still": {...}, "motion": {...}, "verdict": "pass|open"}`; set `verdict` to `pass` only when the motion
