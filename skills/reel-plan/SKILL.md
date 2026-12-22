@@ -1,6 +1,6 @@
 ---
 name: reel-plan
-description: Step 02 of reelbay and human gate 1, once per planning batch of the current chapter. Follows the document-reels topic planner exactly - the chapter's source blocks are grouped into topics and batches, each topic gets an unrestricted working narration that is timed, topics are kept, merged (under 25 s) or split (over 80 s) into 25–80 s reels at contiguous block ranges, and each reel's script is drafted to the target length the timing gives, reviewed against its blocks, then approved by the user in the desk. Use after the chapter is started, after a batch's reels are approved (next batch), or when the user changes scripts.
+description: Step 02 of reelbay and human gate 1, once per planning batch of the current chapter. Follows the document-reels topic planner exactly - the chapter's source blocks are grouped into topics and batches, each topic gets an unrestricted working narration that is timed, topics are kept, merged (under 25 s) or split (over 80 s) into 25–80 s reels at contiguous block ranges, and each reel's script is drafted to the target length the timing gives, reviewed against its blocks, then approved by the user one script at a time in the desk. Use after the chapter is started, after a batch's scripts are all decided (next batch), or when the user approves or asks for changes to a script.
 argument-hint: "[project-dir]"
 ---
 
@@ -99,15 +99,27 @@ round 2. After round 2 the drafts are accepted (forced acceptance, as in the ser
 goes into that reel's `notes`. If a round produces no review file (the reviewer stopped or failed), do not
 loop: accept the drafts with the last review's notes, and say in the reel's `notes` that the round did not run.
 
-## 6. Gate 1: the user approves the batch
-Start the desk (`python3 <reelbay>/desk/server.py <project>`, in the background) and open
-`http://127.0.0.1:4880/#plan`. Summarise in chat: the chapter, the batch (n of N), its reels with title,
-keep/merge/split, block range, target and drafted length, and anything the reviewer left open. When the user
-says they are done, re-read `plan.json`, apply their notes (re-review if facts changed) and come back. When
-they approve (the desk sets `gates.plan`; or `reelkit approve <project> plan` after they say so in chat),
-copy each **new** included reel of this batch to `reels/<id>/script.json` unchanged. Then go to `reel-look`
-(first batch of the book only; the look stays locked afterwards) or `reel-voice`.
+## 6. Gate 1: the user decides each script
+Approval is **per script**: every reel's script is approved (or sent back) on its own, and an approved reel
+goes ahead at once while the user is still reading the others. Start the desk
+(`python3 <reelbay>/desk/server.py <project>`, in the background) and open `http://127.0.0.1:4880/#plan`.
+Summarise in chat: the chapter, the batch (n of N), its reels with title, keep/merge/split, block range,
+target and drafted length, and anything the reviewer left open. Say that each reel's Script step has
+"Approve this script" and "Ask for changes", and "Approve all remaining" approves the rest at once.
 
-**Next batch.** When this batch is approved, plan the chapter's next batch the same way (`reelkit batch`
-shows which). Its gate is separate. The chapter is finished when every batch is laid out and every reel is
+Whenever the user comes back ("done", "approved reel 3", "I asked for changes on 2 and 5"), run
+`reelkit status <project>` and act on each script's state:
+- **approved** (the desk recorded it; or, after they say so in chat, `reelkit approve <project> script:<id>`,
+  or `reelkit approve <project> plan` for "approve all the rest"): run `reelkit promote <project>`, which
+  copies each newly approved, included reel to `reels/<id>/script.json` unchanged (with the user's edits).
+  Take those reels on: `reel-look` first if the look's proof is not approved yet, otherwise `reel-voice`.
+  Do not wait for the batch's other scripts.
+- **changes** (desk; or `reelkit approve <project> changes:<id>` when they ask in chat): re-read that reel in
+  `plan.json`, apply the user's edits and notes, rerun `scriptcheck` and, if facts changed, a review round
+  for that reel only. Then `reelkit reopen <project> <id>` so it waits for the user again, and tell them it
+  is ready.
+- **unticked** (`include: false`): skipped; nothing to do.
+
+**Next batch.** When every script of this batch is approved or skipped, plan the chapter's next batch the same way (`reelkit batch`
+shows which). The chapter is finished when every batch is laid out and every reel is
 approved; only then ask about the next chapter.

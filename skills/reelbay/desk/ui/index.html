@@ -263,11 +263,11 @@ function nextStep() {
   const g = O.gates || {}, cur = O.chapters.find(c => c.current);
   if (!styleChosen() && !P.choice.id) return {title: "Pick a visual style for the book", sub: "One look for every reel, chosen before anything is drawn. Then tell the agent in chat.", act: [["Choose a style", openSheet, true]]};
   if (!styleChosen()) return {title: `Style picked: ${lookOf(P.choice.id)?.name || "Custom"}`, sub: "Tell the agent in chat to lock it and go on.", act: [["Change", openSheet]]};
-  const waiting = cur ? cur.reels.filter(r => r.editable) : [];
-  if (!g.plan && waiting.length) {
-    const batch = cur.batches.find(b => b.laid_out && waiting.some(r => r.batch === b.number));
-    return {title: `${cur.title}: ${waiting.length} scripts are waiting for you`, sub: `Batch ${batch?.number ?? "?"} of ${cur.batches.length}. Open a reel's Script step to read or edit it, untick any to skip, then approve.`,
-      act: [["Read the first script", () => focusReel(waiting[0].id, "Script")], ["Approve these scripts", approvePlan, true]]};
+  const waiting = cur ? cur.reels.filter(r => r.editable && r.include && r.script_state !== "changes") : [];
+  const asked = cur ? cur.reels.filter(r => r.editable && r.script_state === "changes") : [];
+  if (waiting.length) {
+    return {title: `${waiting.length} script${waiting.length > 1 ? "s" : ""} wait for your decision`, sub: `Open a reel's Script step: approve it on its own (it goes ahead straight away) or ask for changes.${asked.length ? ` ${asked.length} with changes asked are with the agent.` : ""}`,
+      act: [["Read the next script", () => focusReel(waiting[0].id, "Script"), true], [`Approve all ${waiting.length}`, approvePlan]]};
   }
   if (!g.look && P.proofs.length) return {title: "A proof still of your look is ready", sub: "See it beside the reference, leave notes or approve the look.", act: [["Open the proof", openSheet, true]]};
   const watch = reels().filter(r => r.final && !r.approved);
@@ -298,7 +298,9 @@ function current(r) { const i = r.stages.findIndex(s => s.status !== "done" && s
 function reelLine(r) {
   if (r.approved) return "Approved by you";
   if (!r.include) return "Skipped (unticked in the plan)";
-  if (r.editable) return "Script drafted · waiting for you to approve the plan";
+  if (r.editable && r.script_state === "changes") return "You asked for changes · the agent revises it and brings it back to you";
+  if (r.editable) return "Script drafted · waiting for your decision";
+  if (r.script_state === "approved" && !r.narration && !r.stages.slice(2).some(s => s.status !== "todo")) return O.look.locked ? "Script approved by you · next: narration" : "Script approved by you · next: the look's proof still, then narration";
   const s = r.stages, done = n => s.find(x => x.name === n).status === "done";
   if (r.final) return done("Final") ? "Finished and checked · waiting for you to watch it" : "Final video rendered · being checked";
   if (done("Edit")) return "Master edit rendered · next: final video";
@@ -311,7 +313,9 @@ function reelLine(r) {
 function pill(r) {
   if (r.approved) return '<span class="pill ok">approved</span>';
   if (!r.include) return '<span class="pill">skipped</span>';
+  if (r.editable && r.script_state === "changes") return '<span class="pill bad">changes asked</span>';
   if (r.editable || (r.final && r.stages[6].status === "done")) return '<span class="pill warn">waiting for you</span>';
+  if (r.script_state === "approved" && r.stages.slice(2).every(s => s.status === "todo")) return '<span class="pill ok">script approved</span>';
   return `<span class="pill">${esc(STAGES[current(r)].toLowerCase())}</span>`;
 }
 function renderTree() {
@@ -344,9 +348,9 @@ function renderTree() {
       ${c.batches.length && !n ? '<p class="empty">Planning has started; reels appear here when the first batch is laid out.</p>' : ""}
       ${!c.batches.length ? `<p class="empty">${c.current ? "Starting…" : "Not started. The agent asks before it starts the next chapter."}</p>` : ""}
       ${c.reels.map((r, i) => reelCard(r, i + 1)).join("")}
-      ${c.reels.some(r => r.editable) && !O.gates.plan ? `<div class="decide"><b>Your decision on these ${c.reels.filter(r => r.editable).length} scripts</b>
-        <p>Happy with them? Approve. Want something changed? Open a reel's Script step, edit the lines yourself or write what to change in "Your notes for the agent", untick a reel to drop it, then press "Save and ask for changes" and tell the agent in chat.</p>
-        <div class="row"><button class="btn primary" data-act="approve-plan">Approve these scripts</button><button class="btn" data-act="changes-plan">Save and ask for changes</button><span class="saved" id="decide-saved"></span></div></div>` : ""}
+      ${c.reels.some(r => r.editable && r.include && r.script_state !== "changes") ? `<div class="decide"><b>${c.reels.filter(r => r.editable && r.include && r.script_state !== "changes").length} scripts still wait for your decision</b>
+        <p>Each reel has its own "Approve this script" and "Ask for changes" in its Script step, and an approved reel goes ahead on its own. Untick "Make this reel" to drop one. Read them all and happy? Approve the rest at once.</p>
+        <div class="row"><button class="btn" data-act="approve-plan">Approve all remaining</button></div></div>` : ""}
       ${c.batches.filter(b => !b.laid_out).map(b => `<p class="empty">Batch ${b.number} (${b.topics.map(t => esc(t.title)).join(", ")}) is planned after the reels above are approved.</p>`).join("")}
       </div></details>`;
   }).join("");
@@ -356,7 +360,6 @@ function renderTree() {
   $("#tree").querySelectorAll("details.reel").forEach(d => { d.ontoggle = () => { ui.open[d.dataset.id] = d.open; if (d.open) fillStage(d); }; if (d.open) fillStage(d); });
   $("#tree").querySelectorAll("[data-final]").forEach(b => b.onclick = () => focusReel(b.dataset.final, "Final"));
   $("#tree").querySelectorAll('[data-act="approve-plan"]').forEach(b => b.onclick = approvePlan);
-  $("#tree").querySelectorAll('[data-act="changes-plan"]').forEach(b => b.onclick = async () => { await savePlan(); const s = document.querySelector("#decide-saved"); if (s) flash(s, "Saved. Now tell the agent in chat what you changed."); });
 }
 function reelCard(r, n) {
   const cur = current(r), open = ui.open[r.id];
@@ -386,15 +389,16 @@ function fillStage(card) {
   panel.innerHTML = PANELS[view](r); (WIRE[view] || (() => {}))(panel, r, card);
 }
 const PANELS = {
-  Script: r => r.editable ? `<p class="label">Script · edit freely until you approve the plan</p>
+  Script: r => r.editable ? `<p class="label">Script · ${r.script_state === "changes" ? "you asked for changes; the agent is revising it" : "waiting for your decision"}</p>
       <p class="muted small" style="margin:0 0 6px">${esc(r.objective)}</p>
       <label class="row small"><input type="checkbox" class="inc" ${r.include ? "checked" : ""}> Make this reel</label>
       <label class="field">One line = one caption and a possible picture cut <span class="count"></span></label>
       <textarea class="phrases" rows="${Math.max(5, r.phrases.length + 1)}">${esc(r.phrases.join("\n"))}</textarea>
       <label class="field">Visual beats: hook, change, result</label><textarea class="visuals" rows="3">${esc(r.visuals.join("\n"))}</textarea>
-      <label class="field">Your notes for the agent (what to change in this reel)</label><textarea class="notes" rows="2">${esc(r.notes)}</textarea>
+      <label class="field">Your notes for the agent (what to change in this reel)</label><textarea class="user-notes" rows="2">${esc(r.notes)}</textarea>
       ${r.why ? `<p class="muted small">Why this reel: ${esc(r.why)}</p>` : ""}
-      <div class="row" style="margin-top:8px"><button class="btn primary small save">Save edits</button><span class="saved"></span></div>`
+      <div class="row" style="margin-top:10px"><button class="btn primary small approve-one">Approve this script</button><button class="btn small changes-one">Ask for changes</button><button class="btn small save">Only save my edits</button><span class="saved"></span></div>
+      <p class="muted small" style="margin:6px 0 0">Approve: it goes ahead as written, including your edits. Ask for changes: write what to change in your notes first; the agent revises it and brings it back.</p>`
     : `<p class="label">Script ${r.stages[0].detail ? "· " + esc(r.stages[0].detail) : ""}</p><p class="muted small" style="margin:0 0 6px">${esc(r.objective)}</p>
       ${r.phrases.length ? `<ol class="lines">${r.phrases.map(p => `<li>${esc(p)}</li>`).join("")}</ol>` : '<p class="empty">Not drafted yet.</p>'}
       ${r.visuals.length ? `<label class="field">Visual beats</label><ul class="plain">${r.visuals.map(v => `<li>${esc(v)}</li>`).join("")}</ul>` : ""}
@@ -438,6 +442,17 @@ const WIRE = {
     const upd = () => { const w = ta.value.split(/\s+/).filter(Boolean).length; count.textContent = `· ${ta.value.split("\n").filter(s => s.trim()).length} lines · ${w} words ≈ ${(w * .4).toFixed(0)} s (target ${r.target ? r.target.join("–") : "?"} s)`; };
     upd(); panel.querySelectorAll("textarea, input").forEach(el => el.oninput = el.onchange = () => { ui.dirty.add(r.id); upd(); });
     panel.querySelector(".save").onclick = async () => { await savePlan(); };
+    panel.querySelector(".approve-one").onclick = async () => {
+      await post("/api/plan", collectPlan()); ui.dirty.delete(r.id);
+      await post(`/api/approve/${encodeURIComponent("script:" + r.id)}`); await refresh(true);
+      $("#tree-sub").innerHTML = '<span class="pill ok">script approved · it goes ahead</span>';
+    };
+    panel.querySelector(".changes-one").onclick = async () => {
+      if (!panel.querySelector(".user-notes").value.trim() && !ui.dirty.has(r.id)) { flash(panel.querySelector(".saved"), "Write what to change in your notes first."); panel.querySelector(".user-notes").focus(); return; }
+      await post("/api/plan", collectPlan()); ui.dirty.delete(r.id);
+      await post(`/api/approve/${encodeURIComponent("changes:" + r.id)}`); await refresh(true);
+      $("#tree-sub").innerHTML = '<span class="pill warn">changes asked · tell the agent in chat</span>';
+    };
   },
   Voice: panel => {
     const a = panel.querySelector("audio"), live = panel.querySelector(".live"), lis = panel.querySelectorAll("ol.lines li");
@@ -479,17 +494,18 @@ function collectPlan() {
     r.include = panel.querySelector(".inc").checked;
     r.script = {...(r.script || {}), phrases: panel.querySelector(".phrases").value.split("\n").map(s => s.trim()).filter(Boolean)};
     r.visuals = panel.querySelector(".visuals").value.split("\n").map(s => s.trim()).filter(Boolean);
-    r.notes = panel.querySelector(".notes").value.trim();
+    r.notes = panel.querySelector(".user-notes").value.trim();
   }
   return plan;
 }
 async function savePlan() {
   await post("/api/plan", collectPlan());
   [...ui.dirty].forEach(id => { if (P.plan.reels?.some(r => r.id === id)) ui.dirty.delete(id); });
-  await refresh(true); $("#tree-sub").innerHTML = '<span class="pill ok">saved · tell the agent in chat, or approve the plan above</span>';
+  await refresh(true); $("#tree-sub").innerHTML = '<span class="pill ok">edits saved · not approved yet</span>';
 }
 async function approvePlan() {
-  if (!confirm("Approve these scripts? The agent will narrate them as they are.")) return;
+  const n = reels().filter(r => r.editable && r.include && r.script_state !== "changes").length;
+  if (!confirm(`Approve all ${n} scripts still waiting? They go ahead as they are. (Scripts you asked to change stay with the agent.)`)) return;
   await post("/api/plan", collectPlan()); await post("/api/approve/plan"); ui.dirty.clear(); await refresh(true);
 }
 

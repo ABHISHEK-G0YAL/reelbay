@@ -8,7 +8,8 @@
 | `reelkit init <project>` | Creates `look/`, `reels/`, `state.json`. |
 | `python3 <reelbay>/scripts/pdf_topics.py <book.pdf> <project>/book` | Topic tree with passages (`topics.json`), `original.pdf`, `interactive.pdf` (links per topic). Needs bookmarks or numbered headings. |
 | `reelkit pdftext <book.pdf> <project>/book-pages.json` | Plain page text when the PDF has no structure. Scans need OCR first. |
-| `reelkit status <project>` / `reelkit approve <project> <gate>` | Where things stand; record a user approval. |
+| `reelkit status <project>` / `reelkit approve <project> <gate>` | Where things stand (scripts approved, changes asked, waiting); record a user decision: `script:<id>`, `changes:<id>`, `plan` (every script still waiting), `look`, `reel:<id>`. |
+| `reelkit promote <project>` / `reelkit reopen <project> <id>` | Copy newly approved scripts to `reels/<id>/script.json`; after revising a script the user sent back, set it waiting for them again. |
 | `reelkit chapter <project> [<id>\|next] [--force]` | List chapters and progress; start the next chapter (refuses while the current one has unapproved reels). |
 | `reelkit batch <project> [<n>]` | The current chapter's planning batches (document-reels grouping); writes batch n's numbered blocks. |
 | `reelkit layout <project> <n>` | Times the working narrations, checks `layout.json` with the service's merge/split rules, sets each reel's target and adds the batch's reels to `plan.json`. |
@@ -24,7 +25,7 @@
 | `reelkit master reels/<id> --scaffold` | Writes `master/index.html` with one slot per scene. |
 | `reelkit master reels/<id>` | Renders the master edit, writes sheets (every 0.5 s and both sides of each cut) and the audit, muxes narration + caption track into `final.mp4`, and verifies it (720x1280, 30 fps, H.264/AAC, durations match, audible, captions present) → `verify.json`. |
 | `python3 <reelbay>/scripts/verify_media.py reels/<id>/narration --video reels/<id>/final.mp4` | The delivery check on its own. |
-| `python3 <reelbay>/desk/server.py <project> [--port 4880]` | The review desk for the three gates. |
+| `python3 <reelbay>/desk/server.py <project> [--port 4880]` | The studio page: style grid, PDF, chapters and reel cards with every stage, and the user's decisions. |
 
 ## The motion audit
 `audit.json`: `moving_percent`; `frozen_stretches` (no pixel change ≥0.8 s); `gaps_without_a_new_visual_event`

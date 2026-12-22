@@ -1,6 +1,6 @@
 {
   "name": "reelbay",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "Turn a PDF book into narrated vertical explainer reels with your coding agent: topics, scripts, a locked look from 55 styles, Qwen narration with word timing, HyperFrames/GSAP and Manim shots, a master edit and a verified 720x1280 MP4, with a fresh reviewer between steps and three human gates in a local review desk.",
   "author": {
     "name": "ABHISHEK-G0YAL",

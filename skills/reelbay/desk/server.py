@@ -12,7 +12,7 @@ Bound to 127.0.0.1. It serves:
   POST /api/plan            save plan.json (edited phrases, notes, include/skip)
   POST /api/look            save look/choice.json (the look the user picked) and look/feedback.json
   POST /api/reel/<id>       save reels/<id>/feedback.json (timestamped comments, verdict)
-  POST /api/approve/<gate>  plan | look | reel:<id>  -> state.json
+  POST /api/approve/<gate>  script:<id> | changes:<id> | plan (all waiting scripts) | look | reel:<id>  -> state.json
 
 The desk never wakes the agent. It writes files; the user says "done" or "approved" in chat and the agent
 reads them.
@@ -239,7 +239,9 @@ class Desk(BaseHTTPRequestHandler):
                 "captions": media(folder / "narration" / "captions.vtt"), "scenes": scenes,
                 "final": media(final), "verify": verify, "approved": approved,
                 "scene_plan": scene_plan, "master": media(folder / "master" / "preview.mp4"),
-                "editable": not (folder / "script.json").exists() and not state.get("gates", {}).get("plan"),
+                "script_state": state.get("reels", {}).get(rid, {}).get("script"),
+                "editable": not (folder / "script.json").exists()
+                and state.get("reels", {}).get(rid, {}).get("script") != "approved",
                 "feedback": read(folder / "feedback.json", {}), "review_notes": read(folder / "review-notes.json", {}),
                 "poster": next((s["stills"][-1] for s in scenes if s["stills"]), None),
                 "updated": final.stat().st_mtime if final.exists() else None}
@@ -272,8 +274,18 @@ class Desk(BaseHTTPRequestHandler):
     def approve(self, gate: str) -> dict:
         path = self.root / "state.json"
         state = read(path, {"gates": {"plan": False, "look": False}, "reels": {}, "approved_at": {}})
-        if gate in ("plan", "look"):
-            state.setdefault("gates", {})[gate] = True
+        state.setdefault("gates", {}); state.setdefault("reels", {})
+        if gate == "plan" or (gate.partition(":")[0] in ("script", "changes") and REEL_ID.fullmatch(gate.partition(":")[2])):
+            from reelkit import Fail, decide_script
+            try:
+                decide_script(self.root, state, gate, time.strftime("%Y-%m-%dT%H:%M:%S"))
+            except Fail as error:
+                raise ValueError(str(error))
+            write(path, state)
+            self.event({"type": "changes" if gate.startswith("changes:") else "approve", "gate": gate})
+            return state
+        if gate == "look":
+            state["gates"][gate] = True
         elif gate.startswith("reel:") and REEL_ID.fullmatch(gate[5:]):
             state.setdefault("reels", {}).setdefault(gate[5:], {})["approved"] = True
         else:

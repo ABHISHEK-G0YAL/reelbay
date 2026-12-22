@@ -7,7 +7,10 @@ animator and editor, and this tool only renders, measures and checks.
   doctor                              what is installed, and what each step needs
   init <project>                      create the project folders and state.json
   status <project>                    gates, reels and what each reel has so far
-  approve <project> <gate>            record a human approval: plan | look | reel:<id>
+  approve <project> <gate>            record a human decision: script:<id> | plan (every waiting script) | look |
+                                      reel:<id> | changes:<id> (the user asked for changes to that script)
+  promote <project>                   copy every approved script that has no reel folder yet to reels/<id>/script.json
+  reopen <project> <id>               after revising a script the user asked to change: back to waiting for them
   chapter <project> [<id>|next]       list chapters and progress, or start the next one (one chapter at a time)
   batch <project> [<n>]               the current chapter's planning batches; write batch n's numbered blocks
   layout <project> <n>                time the working narrations; check layout.json; put batch n's reels in plan.json
@@ -225,7 +228,16 @@ def cmd_status(args) -> None:
         print(f"  chapter    {current or '-'} {title}   ({done} of {len(book)} chapters finished)")
         if current and chapter_done(project, state, current):
             print(f"  chapter {current} is finished: ask the user (yes/no) whether to start the next chapter")
-    print(f"  plan       {len(plan.get('reels', []))} reels   gate: {'APPROVED' if state['gates'].get('plan') else 'open'}")
+    included = [r for r in plan.get("reels", []) if r.get("include", True)]
+    waiting = waiting_scripts(project, state)
+    changes = [r["id"] for r in included if state["reels"].get(r["id"], {}).get("script") == "changes"]
+    print(f"  scripts    {len(included) - len(waiting)}/{len(included)} approved"
+          f"{'   changes asked: ' + ', '.join(changes) if changes else ''}"
+          f"{'   waiting: ' + str(len(waiting) - len(changes)) if len(waiting) > len(changes) else ''}")
+    unpromoted = [r["id"] for r in included if state["reels"].get(r["id"], {}).get("script") == "approved"
+                  and not (project / "reels" / r["id"] / "script.json").exists()]
+    if unpromoted:
+        print(f"  approved, not promoted yet: {', '.join(unpromoted)}   (reelkit promote)")
     print(f"  look       {style.get('name', '-')}   gate: {'APPROVED' if state['gates'].get('look') else 'open'}")
     for reel in reel_dirs(project):
         scenes = sorted(reel.glob("scene-*/"))
@@ -368,7 +380,7 @@ def cmd_scriptcheck(args) -> None:
     plan = load(project / "plan.json")
     bad = 0
     for reel in plan["reels"]:
-        if state["reels"].get(reel["id"], {}).get("approved") or (project / "reels" / reel["id"]).exists():
+        if state["reels"].get(reel["id"], {}).get("script") == "approved" or (project / "reels" / reel["id"]).exists():
             continue
         result = check_script(reel.get("script", {}).get("phrases", []), reel.get("visuals", []),
                               reel["target_seconds"])
@@ -417,19 +429,75 @@ def cmd_chapter(args) -> None:
     print(f"current chapter: {target} {title}; next: plan and script it (reel-plan)")
 
 
+def waiting_scripts(project: Path, state: dict) -> list[str]:
+    """Included reels of plan.json whose script the user has not approved yet (per-script gate 1)."""
+    plan = load(Path(project) / "plan.json", {})
+    return [r["id"] for r in plan.get("reels", []) if r.get("include", True)
+            and state["reels"].get(r["id"], {}).get("script") != "approved"
+            and not (Path(project) / "reels" / r["id"] / "script.json").exists()]
+
+
+def decide_script(project: Path, state: dict, gate: str, stamp: str) -> list[str]:
+    """Apply script:<id>, changes:<id> or plan (all waiting) to state; returns the reel ids it touched."""
+    plan_ids = {r["id"] for r in load(Path(project) / "plan.json", {}).get("reels", [])}
+    kind, _, reel = gate.partition(":")
+    ids = ([rid for rid in waiting_scripts(project, state) if state["reels"].get(rid, {}).get("script") != "changes"]
+           if gate == "plan" else [reel])
+    for rid in ids:
+        if rid not in plan_ids:
+            raise Fail(f"{rid!r} is not a reel of plan.json")
+        entry = state["reels"].setdefault(rid, {})
+        entry["script"] = "changes" if kind == "changes" else "approved"
+        state.setdefault("approved_at", {})[f"{'changes' if kind == 'changes' else 'script'}:{rid}"] = stamp
+    state["gates"]["plan"] = not waiting_scripts(project, state)  # open while any script still waits
+    return ids
+
+
 def cmd_approve(args) -> None:
     project = Path(args.project)
     state = read_state(project)
     stamp = time.strftime("%Y-%m-%dT%H:%M:%S")
-    if args.gate in GATES:
-        state["gates"][args.gate] = True
+    if args.gate == "plan" or args.gate.startswith(("script:", "changes:")):
+        ids = decide_script(project, state, args.gate, stamp)
+        save(state_path(project), state)
+        verb = "changes asked for" if args.gate.startswith("changes:") else "script approved"
+        print("\n".join(f"{verb}: {rid}" for rid in ids) or "no script was waiting")
+        print("next: reelkit promote <project>, then take the approved reels on" if not args.gate.startswith("changes:")
+              else "next: revise that script, review it again, then reelkit reopen <project> <id>")
+        return
+    if args.gate == "look":
+        state["gates"]["look"] = True
     elif args.gate.startswith("reel:"):
         state["reels"].setdefault(args.gate[5:], {})["approved"] = True
     else:
-        raise Fail("gate is plan, look or reel:<reel-folder-name>")
+        raise Fail("gate is script:<id>, changes:<id>, plan, look or reel:<id>")
     state.setdefault("approved_at", {})[args.gate] = stamp
     save(state_path(project), state)
     print(f"approved {args.gate} at {stamp}")
+
+
+def cmd_promote(args) -> None:
+    project = Path(args.project)
+    state = read_state(project)
+    moved = []
+    for reel in load(project / "plan.json", {}).get("reels", []):
+        target = project / "reels" / reel["id"] / "script.json"
+        if reel.get("include", True) and state["reels"].get(reel["id"], {}).get("script") == "approved" and not target.exists():
+            save(target, reel)
+            moved.append(reel["id"])
+    print("\n".join(f"reels/{rid}/script.json" for rid in moved) or "nothing new to promote")
+
+
+def cmd_reopen(args) -> None:
+    project = Path(args.project)
+    state = read_state(project)
+    entry = state["reels"].get(args.id, {})
+    if entry.get("script") != "changes":
+        raise Fail(f"{args.id}: the user did not ask for changes to this script")
+    entry.pop("script")
+    state["gates"]["plan"] = False
+    save(state_path(project), state)
+    print(f"{args.id}: revised, waiting for the user again")
 
 
 # ----------------------------------------------------------------------------- looks
@@ -1103,6 +1171,8 @@ def main() -> None:
     for name, run in (("init", cmd_init), ("status", cmd_status)):
         p = sub.add_parser(name); p.add_argument("project"); p.set_defaults(run=run)
     p = sub.add_parser("approve"); p.add_argument("project"); p.add_argument("gate"); p.set_defaults(run=cmd_approve)
+    p = sub.add_parser("promote"); p.add_argument("project"); p.set_defaults(run=cmd_promote)
+    p = sub.add_parser("reopen"); p.add_argument("project"); p.add_argument("id"); p.set_defaults(run=cmd_reopen)
     p = sub.add_parser("batch"); p.add_argument("project"); p.add_argument("n", nargs="?", type=int)
     p.set_defaults(run=cmd_batch)
     p = sub.add_parser("layout"); p.add_argument("project"); p.add_argument("n", type=int); p.set_defaults(run=cmd_layout)

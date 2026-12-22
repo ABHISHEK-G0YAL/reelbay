@@ -2,7 +2,8 @@
 
 ```
 <project>/
-  state.json               gates: {plan, look}, reels: {<id>: {approved}}, approved_at   (reelkit approve / desk)
+  state.json               gates: {plan, look}, reels: {<id>: {script: approved|changes, approved}}, approved_at
+                           (reelkit approve / desk; gates.plan is true only while no script waits)
   events.log               what the desk saved, one JSON line per event
   book/                    from pdf_topics.py: original.pdf, interactive.pdf, topics.json
   book-pages.json          only if pdf_topics.py found no structure (reelkit pdftext)

@@ -1,6 +1,6 @@
 ---
 name: reel-look
-description: Step 03 of reelbay and human gate 2. The look was picked at setup (one of 55 looks or a Custom look; if not, the user picks it here); the agent draws a proof still of the book's own first hook in that look, compares it with the reference, has a fresh reviewer check it, and the user approves the look in the desk. Use after the plan is approved, or when the user wants a different look.
+description: Step 03 of reelbay and human gate 2. The look was picked at setup (one of 55 looks or a Custom look; if not, the user picks it here); the agent draws a proof still of the book's own first hook in that look, compares it with the reference, has a fresh reviewer check it, and the user approves the look in the desk. Use after the first script is approved, or when the user wants a different look.
 argument-hint: "[project-dir]"
 ---
 

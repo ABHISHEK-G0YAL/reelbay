@@ -28,7 +28,7 @@ motion, then the edit. Never try to make a finished reel in one pass.
 |------|-------|-------------------------|----------|
 | 00 | `reelbay-setup` (once per computer) | — | — |
 | 01 | `book-setup` | — (the user picks the style) | Style grid |
-| 02 | `reel-plan` | `gates.plan` | Reel cards, Script step |
+| 02 | `reel-plan` | `reels.<id>.script` (per script) | Reel cards, Script step |
 | 03 | `reel-look` | `gates.look` | Style sheet (proof) |
 | 04 | `reel-voice` | — (lengths reported) | — |
 | 05 | `reel-scenes` | — (timing check must pass) | — |
@@ -49,7 +49,8 @@ Craft skills, read when a step says so: `craft-editorial`, `craft-look-proof`, `
    ```bash
    reelkit status <project>; tail -n 5 <project>/events.log 2>/dev/null
    ```
-3. **Pick the step**: the first open gate decides. Plan before look; look before any voice. **Work chapter by
+3. **Pick the step**: the first open gate decides. Scripts are approved one by one: a reel whose script is
+   approved goes ahead (proof of the look once, then voice) while others still wait. **Work chapter by
    chapter** (the book's top-level chapters, never topics or subtopics): `reelkit chapter <project>` shows the
    current one. Start with chapter 1 after a yes/no. Inside a chapter, plan one **planning batch** at a time
    exactly as document-reels does (`reel-plan`: working narration → timed layout → scripts; the reel count
@@ -71,10 +72,11 @@ Craft skills, read when a step says so: `craft-editorial`, `craft-look-proof`, `
   The same page tracks the whole run (PDF, chapters, batches, every reel's stages and evidence, recent
   activity); point the user to it when they ask where things stand. It never starts or stops work: all
   control stays in chat.
-- Approval in chat counts too: record it with `reelkit approve <project> plan|look|reel:<id>`, and only
-  after the user has said so in their own words.
-- A gate is per decision. Approving the plan does not approve the look; approving one reel does not approve
-  the next.
+- Approval in chat counts too: record it with `reelkit approve <project> script:<id>|changes:<id>|plan|look|reel:<id>`
+  (`plan` = every script still waiting), and only after the user has said so in their own words. After any
+  script approval run `reelkit promote <project>`.
+- A gate is per decision. Approving one script does not approve the next, nor the look; approving one reel
+  does not approve the next.
 
 ## Fresh review between gates
 Stills and motion are checked by a reviewer that did not make them, so it sees the pixels and not your
