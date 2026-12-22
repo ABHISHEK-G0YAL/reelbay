@@ -28,6 +28,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 UI = Path(__file__).resolve().parent / "ui"
+STARTED_CODE = {}  # mtimes of the server's own code at start: the page warns when they change
 PACK = Path(__file__).resolve().parents[1]
 STYLES = PACK / "styles"
 REEL_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,80}")
@@ -180,8 +181,9 @@ class Desk(BaseHTTPRequestHandler):
                 entry["reels"].append(self.reel_stages(reel, state, review))
             chapters.append(entry)
         style = read(root / "style.json", {})
+        stale = any(path.stat().st_mtime != mtime for path, mtime in STARTED_CODE.items() if path.exists())
         return {
-            "name": root.name, "book": topics.get("title", ""), "method": topics.get("method", ""),
+            "stale": stale, "name": root.name, "book": topics.get("title", ""), "method": topics.get("method", ""),
             "pdf": "book/original.pdf" if (root / "book" / "original.pdf").exists() else None,
             "gates": state.get("gates", {}), "chapter": state.get("chapter"), "chapters": chapters,
             "look": {"name": style.get("name"), "locked": bool(state.get("gates", {}).get("look")),
@@ -363,6 +365,8 @@ def main():
     if not root.is_dir():
         raise SystemExit(f"no project folder at {root}")
     Desk.root = root
+    for path in (Path(__file__).resolve(), PACK / "scripts" / "reelkit.py", PACK / "scripts" / "plan_rules.py"):
+        STARTED_CODE[path] = path.stat().st_mtime
     ThreadingHTTPServer.request_queue_size = 128  # the style grid asks for ~60 images at once
     ThreadingHTTPServer.daemon_threads = True
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Desk)

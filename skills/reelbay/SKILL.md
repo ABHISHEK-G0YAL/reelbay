@@ -69,6 +69,8 @@ Craft skills, read when a step says so: `craft-editorial`, `craft-look-proof`, `
   ```
   The desk only writes files (`plan.json`, `look/choice.json`, `look/feedback.json`,
   `reels/<id>/feedback.json`, `state.json`). It cannot wake you: the user says "done" or "approved" in chat.
+  If the page says "desk needs a restart" (its code changed, e.g. after a reelbay update), stop the desk you
+  started and start it again; the user's files are untouched.
   The same page tracks the whole run (PDF, chapters, batches, every reel's stages and evidence, recent
   activity); point the user to it when they ask where things stand. It never starts or stops work: all
   control stays in chat.

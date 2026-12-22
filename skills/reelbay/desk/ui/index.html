@@ -222,7 +222,13 @@ details.activity div { white-space:nowrap; overflow:hidden; text-overflow:ellips
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
-const post = (url, body) => fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})}).then(r => r.json());
+async function post(url, body) {
+  let r, data = {};
+  try { r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})}); data = await r.json().catch(() => ({})); }
+  catch (e) { alert("The desk is not answering, so nothing was saved. Ask the agent in chat to restart it."); throw e; }
+  if (!r.ok) { alert(`Not saved: ${data.error || r.status}. If this keeps happening, tell the agent in chat (the desk may need a restart).`); throw new Error(data.error || r.status); }
+  return data;
+}
 const fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
 const ago = t => { const s = Date.now() / 1000 - t; return s < 60 ? `${s | 0}s ago` : s < 3600 ? `${s / 60 | 0} min ago` : s < 86400 ? `${s / 3600 | 0} h ago` : `${s / 86400 | 0} d ago`; };
 const pages = p => p ? (p[0] === p[1] ? `p. ${p[0] + 1}` : `p. ${p[0] + 1}–${p[1] + 1}`) : "";
@@ -236,7 +242,8 @@ const ui = {open: {}, view: {}, dirty: new Set(), page: null, sig: ""};
 async function refresh(force) {
   try { [P, O] = await Promise.all([fetch("/api/project").then(r => r.json()), fetch("/api/overview").then(r => r.json())]); }
   catch (e) { $("#live").className = "pill bad"; $("#live").textContent = "desk offline"; return; }
-  $("#live").className = "pill run"; $("#live").textContent = "live";
+  if (O.stale) { $("#live").className = "pill bad"; $("#live").textContent = "desk needs a restart: tell the agent"; }
+  else { $("#live").className = "pill run"; $("#live").textContent = "live"; }
   renderTop(); renderNext();
   const sig = JSON.stringify([O.chapters, O.gates, P.state, O.look]);
   if (force || sig !== ui.sig) {
