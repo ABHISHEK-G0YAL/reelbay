@@ -51,14 +51,14 @@ it starts and stops nothing. Steer the work in chat and tell the agent "done" or
 
 ## Install
 
-Private repo: each machine needs Git access (`gh auth login && gh auth setup-git`, or an SSH key).
+The repo is public, so installing needs no GitHub sign-in.
 
 | Agent | Install | Invoke |
 |---|---|---|
 | **Claude Code** | `claude plugin marketplace add ABHISHEK-G0YAL/reelbay`<br>`claude plugin install reelbay@reelbay` | `/reelbay:reelbay` |
 | **Codex** (CLI / app) | `codex plugin marketplace add ABHISHEK-G0YAL/reelbay`<br>then install **Reelbay** from `/plugins` or the Plugins tab | `$reelbay` or ask |
 | **GitHub Copilot CLI** | `copilot plugin marketplace add ABHISHEK-G0YAL/reelbay`<br>`copilot plugin install reelbay@reelbay` | `/reelbay` or ask |
-| **Antigravity** | `agy plugin install https://github.com/ABHISHEK-G0YAL/reelbay.git`<br>if the private clone fails: `git clone git@github.com:ABHISHEK-G0YAL/reelbay.git && agy plugin install ./reelbay` | `/reelbay:reelbay` |
+| **Antigravity** | `agy plugin install https://github.com/ABHISHEK-G0YAL/reelbay.git`<br>or from a local clone: `git clone https://github.com/ABHISHEK-G0YAL/reelbay.git && agy plugin install ./reelbay` | `/reelbay:reelbay` |
 | **Gemini CLI** | `gemini skills install https://github.com/ABHISHEK-G0YAL/reelbay.git --path skills` | ask |
 | **VS Code Copilot / Cursor / others** | `npx skills add ABHISHEK-G0YAL/reelbay`, or copy `skills/*` into `.github/skills/`, `.agents/skills/` or `~/.agents/skills/` | ask |
 
@@ -111,4 +111,12 @@ skills/
 agents/reel-reviewer.md
 ```
 
-Third-party material: see `NOTICE.md`.
+## Credits
+
+- The 32 Anidoodle looks and their preview plates are by Alex Greenshpun
+  ([Anidoodle](https://github.com/alexgreensh/anidoodle), Apache-2.0).
+- The craft guidance learned from Animate, Huashu Art Motion, Lemo Opuscar, Vox Director, Brag, rea-video,
+  3Blue1Brown's ManimGL and Manim Community.
+- Rendering and voice rely on HyperFrames, GSAP, Playwright, Manim Community and Qwen3.
+
+Authors, links and licences are in [NOTICE.md](NOTICE.md).
