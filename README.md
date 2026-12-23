@@ -120,3 +120,8 @@ agents/reel-reviewer.md
 - Rendering and voice rely on HyperFrames, GSAP, Playwright, Manim Community and Qwen3.
 
 Authors, links and licences are in [NOTICE.md](NOTICE.md).
+
+## License
+
+[MIT](LICENSE) © 2026 Abhishek Goyal, except the Anidoodle material in `skills/reelbay/styles/anidoodle/` and
+`skills/craft-anidoodle/`, which is under [Apache-2.0](skills/reelbay/styles/anidoodle/LICENSE). See [NOTICE.md](NOTICE.md).
